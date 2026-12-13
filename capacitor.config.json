@@ -1,0 +1,13 @@
+{
+  "appId": "ca.kuldippatel.myday",
+  "appName": "My Day",
+  "webDir": "www",
+  "backgroundColor": "#f4eee8",
+  "ios": { "contentInset": "never", "scheme": "My Day" },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#f4eee8", "showSpinner": false },
+    "LocalNotifications": { "iconColor": "#7d8cff" },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}

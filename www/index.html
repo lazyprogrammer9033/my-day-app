@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4eee8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14111b">
+<title>My Day</title>
+<link rel="stylesheet" href="styles.css" id="css">
+<script>
+/* Older iPhones (before iOS 17.5) don't know CSS light-dark(). Rewrite it into plain variables there. */
+if(!(window.CSS&&CSS.supports("color","light-dark(#000,#fff)"))){fetch("styles.css").then(r=>r.text()).then(t=>{let n=0,L="",Dk="",o="",i=0;
+ while(i<t.length){const j=t.indexOf("light-dark(",i);if(j<0){o+=t.slice(i);break}o+=t.slice(i,j);let k=j+11,dep=1,cut=-1;
+  for(;k<t.length&&dep;k++){const c=t[k];if(c==="(")dep++;else if(c===")")dep--;else if(c===","&&dep===1&&cut<0)cut=k}
+  const a=t.slice(j+11,cut).trim(),b=t.slice(cut+1,k-1).trim(),v="--ld"+n++;L+=v+":"+a+";";Dk+=v+":"+b+";";o+="var("+v+")";i=k}
+ const s=document.createElement("style");s.textContent=o+":root{"+L+"}@media(prefers-color-scheme:dark){:root{"+Dk+"}}";document.head.appendChild(s);document.getElementById("css").disabled=true}).catch(()=>{})}
+</script>
+</head><body>
+<header class="top"><div class="brand">My Day</div><nav class="tabs" id="tabs"></nav><button class="mbtn" data-a="menu" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
+<section class="hero" id="hero"></section>
+<main id="main"><p class="empty">Loading…</p></main>
+<div id="drw" hidden><div class="scrim" data-a="menu"></div><aside class="panel" role="dialog" aria-label="Menu"><div class="ph"><b>Menu</b><button class="mx" data-a="menu" aria-label="Close menu">×</button></div><div id="drwIn"></div></aside></div>
+<div id="focus" hidden role="dialog" aria-label="Focus timer"></div>
+<div id="ovl"></div>
+<input type="file" id="restoreF" hidden>
+<script src="native.js"></script>
+<script src="app.js"></script>
+</body></html>

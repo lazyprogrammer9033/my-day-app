@@ -1,0 +1,5 @@
+node_modules/
+*.keystore
+*.jks
+*.p8
+.DS_Store
