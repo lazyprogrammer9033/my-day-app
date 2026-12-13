@@ -17,6 +17,7 @@ Your day becomes a little sky. The sun climbs as you tick things off, and the sc
 • Unfinished tasks carry over so nothing slips
 • Habits: every day, a few times a week, or several times a day (like 8 glasses of water)
 • Streaks, habit strength and a 12-week heatmap
+• A full report for every habit: completion for the week, month, year or all time, a 12-week trend, your best and weakest days, and a monthly calendar
 • Repeating to-dos: "gym every mon 6pm" or "water plants daily"
 • Focus timer: start a session right from your schedule, get a nudge when time's up
 • Daily check-in: mood, one win, and a private journal line

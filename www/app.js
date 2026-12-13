@@ -34,7 +34,7 @@ const D=(id,def)=>{if(!docs[id])docs[id]=clone(def);for(const k in def)if(docs[i
 const cfg=()=>D("config",DEF_CFG);
 const day=k=>D("d-"+k,DEF_DAY);
 const peek=k=>docs["d-"+k]?{...DEF_DAY,...docs["d-"+k]}:DEF_DAY;
-const wd=k=>(pk(k).getDay()+6)%7;const WD=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const wd=k=>(pk(k).getDay()+6)%7;const WD=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],WDL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 /* repeating to-dos live in config.rtasks; each day's tick is d.rdone[id] */
 const REPS={day:"Every day",wkd:"Weekdays",week:"Every week",month:"Every month"};
 const rOn=(r,k)=>k>=(r.from||"0")&&(!r.until||k<=r.until)&&(r.rep==="day"||(r.rep==="wkd"&&wd(k)<5)||(r.rep==="week"&&wd(k)===r.wd)||(r.rep==="month"&&pk(k).getDate()===r.dom));
@@ -157,7 +157,7 @@ function reflect(d){const mi=MOODS.indexOf(d.mood);const late=sel<today||new Dat
  <div class="rflds"><input type="text" id="jWin" placeholder="One win today, big or small" value="${esc(d.win||"")}" aria-label="One win today" autocomplete="off"><textarea id="jNote" placeholder="Anything on your mind? Only you can see this." aria-label="Journal">${esc(d.jr||"")}</textarea></div>`}</div>`}
 function backupNudge(){const c=cfg();if(!hasData())return"";const last=c.lastBackupAt?Math.floor((Date.now()-Date.parse(c.lastBackupAt))/864e5):null;if(last!==null&&last<30)return"";if(c.nudgeOff===today)return"";
  return`<div class="card" style="margin-top:16px"><h3>Keep a backup</h3><p style="margin:8px 0 0;color:var(--mute);font-size:14px">${last===null?"You haven't saved a backup yet.":"Your last backup was "+last+" days ago."} Save one to iCloud Drive or Google Drive so you never lose your days.</p><div class="add"><button class="go" data-a="bk">Back up now</button><button class="chip" data-a="nudgeOff">Later</button></div></div>`}
-const ICON={timer:`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>`,rep:`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>`};
+const ICON={chart:`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,timer:`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>`,rep:`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>`};
 function taskRow(k,t,extra=""){const on=remOn(t),r=t.rec,ta=r?"tR":"tK",ea=r?"edRT":"edK",ba=r?"remR":"rem";
  const sub=[t.time?esc(fmtT(t.time)):"",r?`<span class="rep">${ICON.rep} ${esc(repLabel(t))}</span>`:""].filter(Boolean).join(" · ")+extra;
  return`<div class="row${t.done?" done":""}"><button class="ck${t.done?" on":""}" data-a="${ta}" data-k="${k}" data-id="${esc(t.id)}" aria-label="Tick">${t.done?"✓":""}</button>${t.pri&&t.pri!=="none"?`<i class="pr" style="background:${PRI[t.pri]}"></i>`:""}<span class="tx">${esc(t.text)}${sub?`<small>${sub}</small>`:""}</span>${t.time?`<button class="bell${on?" on":""}" data-a="${ba}" data-k="${k}" data-id="${esc(t.id)}" aria-label="${on?"Remove reminder":"Remind me"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.94 1.94 0 0 0 3.4 0"/></svg></button>`:""}${dots(ea,`data-k="${k}" data-id="${esc(t.id)}"`)}</div>`}
@@ -195,15 +195,43 @@ function hStats(h){const n=h.per||7,t=today;let cur=0,best=0,run=0;
  let d30=0;for(let i=0;i<30;i++)if(hDone(h,add(t,-i)))d30++;
  return{cur,best:Math.max(best,cur),str:Math.min(100,Math.round(sc*100)),wkc,n,d30,unit:n>=7?"day":"week"}}
 const plural=(n,u)=>n+" "+u+(n===1?"":"s");
-function vHabits(){const c=cfg();if(!c.habits.length)return`<div style="height:16px"></div><div class="card"><h3>Habits<button class="plus" data-a="addH" aria-label="Add habit">+</button></h3><p class="empty">Add a habit you want to build, like reading, the gym or sleeping on time. Pick every day or a number of times per week.</p></div>`;
+function vHabits(){const c=cfg();const hr=hrId&&byId(c.habits,hrId);if(hr)return vHabitReport(hr);if(!c.habits.length)return`<div style="height:16px"></div><div class="card"><h3>Habits<button class="plus" data-a="addH" aria-label="Add habit">+</button></h3><p class="empty">Add a habit you want to build, like reading, the gym or sleeping on time. Pick every day or a number of times per week.</p></div>`;
  const start=add(mon(today),-77);
  return`<div class="nav" style="margin-top:16px"><h2>Habits</h2><button class="plus" data-a="addH" aria-label="Add habit" style="margin-left:auto">+</button></div><div class="grid">${c.habits.map(h=>{const st=hStats(h);
   let cells="";for(let w=0;w<12;w++)for(let i=0;i<7;i++){const k=add(start,w*7+i),fut=k>today,on=hDone(h,k),part=!on&&hVal(h,peek(k))>0;cells+=`<button class="hc${on?" on":part?" part":""}${k===today?" td":""}" style="grid-column:${w+1};grid-row:${i+1}" ${fut?"disabled":`data-a="hx" data-id="${esc(h.id)}" data-k="${k}"`} aria-label="${esc(dname(k,{weekday:"short",month:"short",day:"numeric"}))}${on?" done":""}"></button>`}
   return`<div class="card"><h3>${esc(h.name)}<span class="n">${hNeed(h)>1?hNeed(h)+"× a day":st.n>=7?"Every day":st.n+"× a week"}</span>${dots("edH",`data-id="${esc(h.id)}"`)}</h3>
   <div class="stats s2" style="margin:12px 0"><div class="stat"><small>Streak</small><b>${plural(st.cur,st.unit)}</b></div><div class="stat"><small>Best</small><b>${plural(st.best,st.unit)}</b></div><div class="stat"><small>Strength</small><b>${st.str}%</b></div><div class="stat"><small>${st.n>=7?"Last 30 days":"This week"}</small><b>${st.n>=7?st.d30+"/30":st.wkc+"/"+st.n}</b></div></div>
   <div class="bar" style="margin:0 0 12px"><i style="width:${st.str}%;background:var(--c3)"></i></div>
-  <div class="heat">${cells}</div><button class="go" style="width:100%;margin-top:12px${hDone(h,today)?";background:var(--c3)":""}" data-a="hx" data-inc="1" data-id="${esc(h.id)}" data-k="${today}">${hNeed(h)>1?(hDone(h,today)?`All ${hNeed(h)} done today ✓`:`+1 · ${hVal(h,peek(today))} of ${hNeed(h)} today`):hDone(h,today)?"Done today ✓":"Mark done today"}</button></div>`}).join("")}</div>
+  <div class="heat">${cells}</div><button class="chip rpt" data-a="hRep" data-id="${esc(h.id)}">${ICON.chart} See full report</button><button class="go" style="width:100%;margin-top:10px${hDone(h,today)?";background:var(--c3)":""}" data-a="hx" data-inc="1" data-id="${esc(h.id)}" data-k="${today}">${hNeed(h)>1?(hDone(h,today)?`All ${hNeed(h)} done today ✓`:`+1 · ${hVal(h,peek(today))} of ${hNeed(h)} today`):hDone(h,today)?"Done today ✓":"Mark done today"}</button></div>`}).join("")}</div>
  <p class="hint">Tap any square to fix a past day. Strength grows with each check-in and fades slowly when you miss, so one missed day doesn't wipe out your progress.</p>`}
+/* ---------- per-habit report ---------- */
+let hrId=null,hrP="month",hrBar=null,hrMo=0;
+const firstDay=()=>Object.keys(docs).filter(k=>/^d-\d{4}/.test(k)).map(k=>k.slice(2)).sort()[0]||today;
+function hRange(h,from,to){let done=0,el=0,sk=0,sum=0;const st=h.from&&h.from>from?h.from:from;for(let k=st;k<=to;k=add(k,1)){if(hDone(h,k))done++;else if(hSkip(h,k)){sk++;continue}el++;sum+=Math.min(hVal(h,peek(k)),hNeed(h))}
+ const n=h.per||7,target=n>=7?el:el*n/7;return{done,el,sk,rate:target?Math.min(100,Math.round(done/target*100)):null,avg:el?sum/el:0}}
+function vHabitReport(h){const f=firstDay(),need=hNeed(h),st=hStats(h);
+ const from=hrP==="week"?mon(today):hrP==="month"?add(today,-29):hrP==="year"?add(today,-364):f;const P=hRange(h,from<f?f:from,today),all=hRange(h,f,today);
+ const PL={week:"This week",month:"Last 30 days",year:"Last 12 months",all:"All time"},PS={week:"Week",month:"30 days",year:"Year",all:"All time"};
+ // 12-week trend
+ const wk=[];for(let i=11;i>=0;i--){const m=add(mon(today),-7*i),e=i?add(m,6):today;const r=m>today||e<f?null:hRange(h,m<f?f:m,e);wk.push({m,r})}
+ const sel=wk.find(w=>w.m===hrBar)||wk[wk.length-1];
+ // weekday pattern
+ const wd7=Array.from({length:7},()=>({d:0,e:0}));for(let k=f;k<=today;k=add(k,1)){if(hSkip(h,k)&&!hDone(h,k))continue;const w=wd(k);wd7[w].e++;if(hDone(h,k))wd7[w].d++}
+ const wr=wd7.map(x=>x.e?Math.round(x.d/x.e*100):null),best=wr.reduce((b,v,i)=>v!==null&&(b<0||v>wr[b])?i:b,-1),worst=wr.reduce((b,v,i)=>v!==null&&(b<0||v<wr[b])?i:b,-1);
+ // month calendar
+ const t0=pk(today),mo=new Date(t0.getFullYear(),t0.getMonth()+hrMo,1),y=mo.getFullYear(),mm=mo.getMonth(),first=(mo.getDay()+6)%7,dim=new Date(y,mm+1,0).getDate();
+ let cal=WD.map(x=>`<span class="h">${x[0]}</span>`).join("")+"<span class='h'></span>".repeat(first);
+ for(let i=1;i<=dim;i++){const k=key(new Date(y,mm,i)),dn=hDone(h,k),sk=!dn&&hSkip(h,k),pt=!dn&&hVal(h,peek(k))>0;cal+=`<span class="${dn?"on":sk?"skd":pt?"pt":""}${k===today?" td":""}${k>today?" fu":""}">${i}</span>`}
+ const tip=best>=0&&worst>=0&&best!==worst&&wr[best]-wr[worst]>=15?`You're strongest on ${WDL[best]}s (${wr[best]}%) and most often miss on ${WDL[worst]}s (${wr[worst]}%). A reminder on ${WDL[worst]}s could help.`:best>=0?`You're steady across the week. Keep it up.`:"";
+ return`<div class="nav" style="margin-top:16px"><button class="rb" data-a="hRep" data-id="" aria-label="Back to habits">‹</button><h2>${esc(h.name)}</h2><span class="hint" style="margin:0">${need>1?need+"× a day":(h.per||7)>=7?"Every day":h.per+"× a week"}</span></div>
+ <div class="seg hr-seg">${Object.entries(PS).map(([k,l])=>`<button class="chip${hrP===k?" on":""}" data-a="hrP" data-v="${k}">${l}</button>`).join("")}</div>
+ <div class="stats tiles" style="margin-top:12px"><div class="stat"><small>Completion</small><b>${P.rate===null?"–":P.rate+"%"}</b><small>${P.done} of ${P.el} day${P.el===1?"":"s"}${P.sk?" · "+P.sk+" rest":""}</small></div><div class="stat"><small>Current streak</small><b>${plural(st.cur,st.unit)}</b></div><div class="stat"><small>Best streak</small><b>${plural(st.best,st.unit)}</b></div><div class="stat"><small>Strength</small><b>${st.str}%</b><small>${all.done} check-ins in total</small></div></div>
+ ${need>1?`<p class="hint" style="margin:10px 4px 0">On average you log ${P.avg.toFixed(1)} of ${need} a day (${PL[hrP].toLowerCase()}).</p>`:""}
+ <div class="grid ins" style="margin-top:16px"><div class="card span2"><h3>Last 12 weeks</h3><p class="cap"><b>Week of ${esc(dname(sel.m,{month:"short",day:"numeric"}))}</b> · ${sel.r&&sel.r.rate!==null?sel.r.rate+"% · "+sel.r.done+" of "+sel.r.el+" days":"no data yet"}</p>
+ <div class="bars" role="list">${wk.map(w=>`<button class="bc${w===sel?" on":""}${w.m===mon(today)?" td":""}" role="listitem" data-a="hrBar" data-k="${w.m}" ${w.r?"":"disabled"} aria-label="Week of ${esc(dname(w.m,{month:"short",day:"numeric"}))}: ${w.r&&w.r.rate!==null?w.r.rate+"%":"no data"}"><span class="bt"><i style="height:${w.r&&w.r.rate?Math.max(4,w.r.rate):0}%;background:var(--c3)"></i></span><small>${pk(w.m).getDate()}</small></button>`).join("")}</div></div>
+ <div class="card"><h3>Best days</h3><div class="wdr">${wr.map((v,i)=>`<div class="wdrow${i===best?" best":""}"><span>${WD[i]}</span><span class="hbar"><i style="width:${v||0}%"></i></span><b>${v===null?"–":v+"%"}</b></div>`).join("")}</div>${tip?`<p class="cap" style="margin:12px 0 0">${tip}</p>`:""}</div>
+ <div class="card span2"><h3>${esc(mo.toLocaleDateString(undefined,{month:"long",year:"numeric"}))}<span style="margin-left:auto;display:flex;gap:6px"><button class="rb sm" data-a="hrMo" data-n="-1" aria-label="Previous month">‹</button><button class="rb sm" data-a="hrMo" data-n="1" aria-label="Next month"${hrMo>=0?" disabled":""}>›</button></span></h3><div class="cal hcal" style="margin-top:12px">${cal}</div><p class="hint" style="margin:12px 0 0"><i class="lg on"></i> Done <i class="lg pt"></i> Partly <i class="lg skd"></i> Rest day</p></div>
+ <div class="card"><h3>Summary</h3><div class="row"><span class="tx">Started tracking</span><b>${esc(dname(h.from&&h.from>f?h.from:f,{month:"short",day:"numeric",year:"numeric"}))}</b></div><div class="row"><span class="tx">Days done, all time</span><b>${all.done}</b></div><div class="row"><span class="tx">All-time completion</span><b>${all.rate===null?"–":all.rate+"%"}</b></div><div class="row"><span class="tx">Rest days taken</span><b>${all.sk}</b></div></div></div>`}
 function vNotes(){const NN=D("notes",{pages:[]}),P=NN.pages.find(p=>p.id===noteSel)||NN.pages[0];
  return`<div style="height:16px"></div><div class="g2 g12"><div class="card"><h3>Pages<button class="plus" data-a="newNote" aria-label="New page">+</button></h3>${NN.pages.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>`<button class="list${P&&p.id===P.id?" on":""}" data-a="selNote" data-id="${esc(p.id)}"><b>${esc(p.title||"Untitled")}</b><small style="display:block;opacity:.7">${esc((p.body||"").slice(0,60))}</small></button>`).join("")||`<p class="empty">Ideas, journal, lists. Start a page with +.</p>`}</div>
  <div class="card">${P?`<input class="ttl" id="nT" value="${esc(P.title)}" placeholder="Untitled" aria-label="Title"><textarea class="note" id="nB" placeholder="Start writing" aria-label="Note">${esc(P.body)}</textarea><div style="display:flex;margin-top:8px"><span class="hint" style="margin:8px 0">Saves as you type</span><button class="del" style="margin-left:auto" data-a="delNote" data-id="${esc(P.id)}">Delete page</button></div>`:`<p class="empty">No page open.</p>`}</div></div>`}
@@ -228,7 +256,7 @@ function vInsights(){const days=[];if(insP==="week"){const m=mon(today);for(let 
  <div class="grid ins" style="margin-top:16px"><div class="card span2"><h3>How much you got done</h3><p class="cap">${selR?`<b>${esc(dname(selR.k,{weekday:"long",month:"short",day:"numeric"}))}</b> · ${selR.b?selR.pct+"% · "+selR.a+" of "+selR.b+" done":"nothing planned"}${selR.focus?" · "+fmtMin(selR.focus)+" focus":""}`:"Tap a day"}</p>
  <div class="bars${insP==="month"?" m":""}" role="list">${rows.map(r=>`<button class="bc${r.k===(selR&&selR.k)?" on":""}${r.k===today?" td":""}" role="listitem" data-a="insD" data-k="${r.k}" ${r.fut?"disabled":""} aria-label="${esc(dname(r.k,{weekday:"long",month:"short",day:"numeric"}))}: ${r.b?r.pct+"%":"nothing planned"}"><span class="bt"><i style="height:${r.b&&!r.fut?Math.max(4,r.pct):0}%"></i></span><small>${esc(lbl(r.k))}</small></button>`).join("")}</div></div>
  <div class="card"><h3>Mood</h3>${mv.length?`<p class="cap">Mostly <b>${MEMO[Math.round(mAvg)]} ${MOODS[Math.round(mAvg)].toLowerCase()}</b> across ${mv.length} check-in${mv.length>1?"s":""}</p><div class="mstrip${insP==="month"?" m":""}">${rows.map(r=>`<span title="${esc(dname(r.k,{weekday:"short",month:"short",day:"numeric"}))}">${r.mood>=0?MEMO[r.mood]:`<i></i>`}</span>`).join("")}</div>`:`<p class="empty">Check in at the bottom of Today to see your mood here.</p>`}</div>
- <div class="card span2"><h3>Habits</h3>${hs.length?hs.map(x=>`<div class="hrate"><span class="tx">${esc(x.h.name)}<small>${x.done} day${x.done===1?"":"s"}${x.st.cur?" · "+x.st.cur+"-"+x.st.unit+" streak":""}</small></span><span class="hbar"><i style="width:${x.rate}%"></i></span><b>${x.rate}%</b></div>`).join(""):`<p class="empty">No habits yet.</p>`}</div>
+ <div class="card span2"><h3>Habits</h3>${hs.length?hs.map(x=>`<div class="hrate" data-a="hRep" data-id="${esc(x.h.id)}" role="button" tabindex="0"><span class="tx">${esc(x.h.name)}<small>${x.done} day${x.done===1?"":"s"}${x.st.cur?" · "+x.st.cur+"-"+x.st.unit+" streak":""}</small></span><span class="hbar"><i style="width:${x.rate}%"></i></span><b>${x.rate}%</b></div>`).join(""):`<p class="empty">No habits yet.</p>`}</div>
  <div class="card"><h3>Wins</h3>${wins.length?wins.map(r=>`<div class="row"><span class="tx">${esc(r.win)}<small>${esc(dname(r.k,{weekday:"short",month:"short",day:"numeric"}))}</small></span></div>`).join(""):`<p class="empty">Write one win in your daily check-in. They collect here.</p>`}</div></div>`}
 
 /* ---------- focus timer ---------- */
@@ -335,7 +363,7 @@ function onboarding(){form({title:"Welcome to My Day",text:"Plan your day, tick 
 /* ---------- actions ---------- */
 const A={
  menu:()=>{const d=document.getElementById("drw");d.hidden=!d.hidden;if(!d.hidden)d.querySelector(".mx").focus()},
- tab:b=>{if(b.dataset.k==="today"&&tab==="today")sel=today;tab=b.dataset.k;render();window.scrollTo(0,0)},
+ tab:b=>{if(b.dataset.k==="today"&&tab==="today")sel=today;if(b.dataset.k==="habits")hrId=null;tab=b.dataset.k;render();window.scrollTo(0,0)},
  day:b=>{sel=b.dataset.k;render()},
  wk:b=>{sel=add(sel,+b.dataset.n);render()},
  bk:()=>doBackup(),
@@ -355,7 +383,7 @@ const A={
  addM:()=>form({title:"Add reminder",fields:[{k:"text",l:"Remember to…",v:"",req:1}],ok:v=>{D("reminders",{items:[]}).items.push({id:uid8(),text:v.text,done:false});save("reminders")}}),
  tM:b=>{const x=byId(D("reminders",{items:[]}).items,b.dataset.id);x.done=!x.done;save("reminders")},
  edM:b=>{const R=D("reminders",{items:[]}).items,x=byId(R,b.dataset.id);form({title:"Edit reminder",fields:[{k:"text",l:"Remember to…",v:x.text,req:1}],ok:v=>{x.text=v.text;save("reminders")},del:()=>{rm(R,x.id);save("reminders")}})},
- addH:()=>form({title:"Add habit",fields:[{k:"name",l:"Habit",v:"",req:1},{k:"per",l:"Which days",t:"select",o:GOALS,v:GOALS[0]},{k:"count",l:"Times per day (e.g. 8 for water)",t:"number",v:1},{k:"every",l:"Or every how many hours? (optional)",t:"number",v:""},{k:"rem",l:"Remind me at (optional)",t:"time",v:""}],ok:v=>{const h=habFrom({id:uid8()},v);if(v.rem){h.rem=v.rem;askNotif()}cfg().habits.push(h);save("config")}}),
+ addH:()=>form({title:"Add habit",fields:[{k:"name",l:"Habit",v:"",req:1},{k:"per",l:"Which days",t:"select",o:GOALS,v:GOALS[0]},{k:"count",l:"Times per day (e.g. 8 for water)",t:"number",v:1},{k:"every",l:"Or every how many hours? (optional)",t:"number",v:""},{k:"rem",l:"Remind me at (optional)",t:"time",v:""}],ok:v=>{const h=habFrom({id:uid8(),from:today},v);if(v.rem){h.rem=v.rem;askNotif()}cfg().habits.push(h);save("config")}}),
  edH:b=>{const c=cfg(),x=byId(c.habits,b.dataset.id);form({title:"Edit habit",extra:sel>today?null:[{l:hSkip(x,sel)?"Undo rest day":"Rest day "+(sel===today?"today":"on "+dname(sel,{weekday:"short"}))+" (keeps streak)",f:()=>A.unskip({dataset:{id:x.id}},1)}],fields:[{k:"name",l:"Habit",v:x.name,req:1},{k:"per",l:"Which days",t:"select",o:GOALS,v:goalL(x.per)},{k:"count",l:"Times per day",t:"number",v:x.count||1},{k:"every",l:"Or every how many hours? (optional)",t:"number",v:x.every||""},{k:"rem",l:"Remind me at (optional)",t:"time",v:x.rem||""}],ok:v=>{habFrom(x,v);delete x.ev;if(v.rem){if(x.rem!==v.rem)askNotif();x.rem=v.rem}else delete x.rem;save("config")},del:()=>{rm(c.habits,x.id);save("config")}})},
  hx:b=>{const k=b.dataset.k,d=day(k),id=b.dataset.id,h=byId(cfg().habits,id),need=h?hNeed(h):1;justTick=id;N.haptic();if(b.dataset.inc&&need>1){const v=hVal(h,d);if(v>=need)delete d.hab[id];else d.hab[id]=v+1}else if(hVal(h,d)>=need)delete d.hab[id];else d.hab[id]=need===1?1:need;save("d-"+k)},
  tH:b=>{const d=day(sel),id=b.dataset.id,h=byId(cfg().habits,id),need=h?hNeed(h):1;justTick=id;N.haptic();if(need===1){if(d.hab[id]===1)delete d.hab[id];else d.hab[id]=1}else{const v=hVal(h,d);d.hab[id]=v>=need?0:v+1;if(!d.hab[id])delete d.hab[id]}save("d-"+sel)},
@@ -408,6 +436,10 @@ const A={
  mode:b=>{const c=cfg();c.theme={...(c.theme||{}),mode:b.dataset.v};applyTheme();save("config")},
  accent:b=>{const c=cfg();c.theme={...(c.theme||{}),accent:b.dataset.v};applyTheme();save("config")},
  csv:()=>exportCSV(),
+ hRep:b=>{hrId=b.dataset.id||null;hrBar=null;hrMo=0;if(hrId&&tab!=="habits")tab="habits";render();window.scrollTo(0,0)},
+ hrP:b=>{hrP=b.dataset.v;render()},
+ hrBar:b=>{hrBar=b.dataset.k;render()},
+ hrMo:b=>{hrMo=Math.min(0,hrMo+ +b.dataset.n);render()},
  delNote:b=>form({title:"Delete this page?",okLabel:"Delete",fields:[],ok:()=>{rm(D("notes",{pages:[]}).pages,b.dataset.id);noteSel=null;save("notes")}}),
 };
 
@@ -421,7 +453,7 @@ function tickClock(){const t=key(new Date());if(t!==today){if(sel===today)sel=t;
 setInterval(tickClock,60000);
 N.on("pause",()=>{if(saveT)persist()});
 N.on("resume",()=>{tickClock();queueNotifs();focusView()});
-N.on("backButton",()=>{const ov=document.getElementById("ovl"),d=document.getElementById("drw");if(ov.innerHTML)ov.innerHTML="";else if(!d.hidden)d.hidden=true;else if(!document.getElementById("focus").hidden){}else if(tab!=="today"){tab="today";render()}else N.exitApp()});
+N.on("backButton",()=>{const ov=document.getElementById("ovl"),d=document.getElementById("drw");if(ov.innerHTML)ov.innerHTML="";else if(!d.hidden)d.hidden=true;else if(!document.getElementById("focus").hidden){}else if(hrId&&tab==="habits"){hrId=null;render()}else if(tab!=="today"){tab="today";render()}else N.exitApp()});
 window.addEventListener("pagehide",()=>{if(saveT)persist()});
 
 /* ---------- start ---------- */

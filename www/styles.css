@@ -168,3 +168,13 @@ textarea.note{width:100%;min-height:340px;resize:vertical;line-height:1.6}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bars{height:150px;gap:6px}.ins-seg .chip{white-space:nowrap;min-height:34px;padding:4px 10px;font-size:13px}}
 @media(max-width:430px){.brand{display:none}.tabs button{padding:8px 11px}}
 .ins-seg .chip{white-space:nowrap}
+/* habit report */
+.rpt{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.hr-seg .chip{white-space:nowrap}
+.tiles .stat small+small,.tiles .stat b+small{margin-top:2px}
+.wdr{display:grid;gap:8px;margin-top:12px}.wdrow{display:grid;grid-template-columns:38px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:14px;color:var(--mute)}.wdrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}.wdrow.best span:first-child{color:var(--ink);font-weight:700}
+.hcal span.on{background:var(--c3)}.hcal span.pt{background:color-mix(in srgb,var(--c3) 35%,transparent)}.hcal span.skd{background:none;border:2px dashed var(--line)}.hcal span.td{outline:2px solid var(--ink);outline-offset:1px}.hcal span.fu{opacity:.4}
+.lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px;background:var(--c3)}.lg.pt{background:color-mix(in srgb,var(--c3) 35%,transparent)}.lg.skd{background:none;border:2px dashed var(--mute)}.lg:first-child{margin-left:0}
+.rb.sm{width:34px;height:34px;font-size:16px}.rb:disabled{opacity:.35}
+.hrate[data-a]{cursor:pointer}
+.hcal{max-width:440px}
