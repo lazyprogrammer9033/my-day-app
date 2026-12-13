@@ -3,6 +3,8 @@
    docs.config, docs["d-YYYY-MM-DD"], docs.notes, docs.reminders, docs.groceries, docs["meals-<monday>"]. */
 (()=>{
 const N=window.Native||{isNative:false,platform:"web",load:async()=>null,save:async()=>{},haptic(){},on(){},notifPerm:async()=>false,setNotifs:async()=>{},hideSplash(){},exitApp(){},keepBeforeRestore:async()=>{},readBeforeRestore:async()=>null,shareBackup:async()=>false};
+if(N.canRemind===undefined)N.canRemind=N.isNative;
+const EXT=window.MyDayExt||{};/* optional add-ons (the Claude web version adds Google Calendar and Drive) */
 const APP="My Day Tracker",SCHEMA=1;
 const TABS0=[["today","Today"],["habits","Habits"],["notes","Notes"]],INS=["insights","Insights"];
 function tabsNow(){const t=TABS0.slice(0,2);const ks=Object.keys(docs);
@@ -105,10 +107,10 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function habTimes(h){if(!h.rem)return[];const times=[h.rem];if(h.every)for(let i=1;i<(h.count||1);i++){const m=tMin(h.rem)+i*h.every*60;if(m<1440)times.push(pad(m/60|0)+":"+pad(m%60))}return times}
 let notifT=0;
 function queueNotifs(){clearTimeout(notifT);notifT=setTimeout(syncNotifs,1200)}
-async function syncNotifs(){if(!N.isNative||!ready)return;const list=[],now=Date.now();
- for(const h of cfg().habits)for(const t of habTimes(h)){const[hh,mm]=t.split(":").map(Number);list.push({id:hash("h:"+h.id+":"+t),title:h.name,body:"Habit reminder",hour:hh,minute:mm})}
- const fr=cfg().focusRun;if(fr&&fr.end>now)list.push({id:hash("focus"),title:"Focus session done",body:fr.label?"Nice work on "+fr.label+".":"Nice work. Take a short break.",at:new Date(fr.end)});
- for(let i=0;i<14&&list.length<60;i++){const k=add(today,i);for(const t of [...(peek(k).tasks||[]),...rTasks(k)]){if(t.done||!t.time||!remOn(t))continue;const at=pk(k);const m=tMin(t.time);at.setHours(m/60|0,m%60,0,0);if(at.getTime()<=now)continue;list.push({id:hash((t.rec?"r:":"t:")+k+":"+t.id),title:t.text,body:"To do at "+fmtT(t.time),at})}}
+async function syncNotifs(){if(!N.canRemind||!ready)return;const list=[],now=Date.now();
+ for(const h of cfg().habits)for(const t of habTimes(h)){const[hh,mm]=t.split(":").map(Number);list.push({key:"h:"+h.id+":"+t,habit:h.id,id:hash("h:"+h.id+":"+t),title:h.name,body:"Habit reminder",hour:hh,minute:mm})}
+ const fr=cfg().focusRun;if(fr&&fr.end>now)list.push({key:"focus",id:hash("focus"),title:"Focus session done",body:fr.label?"Nice work on "+fr.label+".":"Nice work. Take a short break.",at:new Date(fr.end)});
+ for(let i=0;i<14&&list.length<60;i++){const k=add(today,i);for(const t of [...(peek(k).tasks||[]),...rTasks(k)]){if(t.done||!t.time||!remOn(t))continue;const at=pk(k);const m=tMin(t.time);at.setHours(m/60|0,m%60,0,0);if(at.getTime()<=now)continue;list.push({key:(t.rec?"r:":"t:")+k+":"+t.id,id:hash((t.rec?"r:":"t:")+k+":"+t.id),title:t.text,body:"To do at "+fmtT(t.time),at})}}
  try{await N.setNotifs(list.slice(0,60))}catch(e){console.error(e)}}
 async function askNotif(){const ok=await N.notifPerm(true);if(!ok&&N.isNative)note("Notifications are off for My Day. Turn them on in your phone's Settings to get reminders.");return ok}
 
@@ -143,6 +145,7 @@ function vToday(){const c=cfg(),d=peek(sel);
  let h=paused(sel)?`<div class="msg">Habits are paused${c.pause.until?" until "+esc(dname(c.pause.until,{weekday:"short",month:"short",day:"numeric"})):""}. Streaks are safe. <button class="chip" data-a="resume" style="min-height:30px;padding:2px 10px;margin-left:6px">Resume now</button></div>`:"";
  h+=`<div class="grid"><div class="card"><h3>Schedule <span class="n">${sd}/${items.length}</span><button class="plus" data-a="addR" aria-label="Add to schedule">+</button></h3>`;
  h+=items.length?items.map(x=>{const isNow=nn.now&&nn.now.id===x.id;return`<div class="row${d.sched[x.id]?" done":""}${isNow?" nowrow":""}"><button class="ck${d.sched[x.id]?" on":""}" data-a="tS" data-id="${esc(x.id)}" aria-label="Tick">${d.sched[x.id]?"✓":""}</button><span class="tm">${esc(fmtT(x.time))}</span><span class="tx">${isNow?`<span class="nowl"><span class="now">Now · ${mins(nn.now.left)} left</span><button class="fchip" data-a="focus" data-t="s" data-id="${esc(x.id)}">${ICON.timer} Focus</button></span>`:nn.next&&nn.next.id===x.id?`<span class="now nx">Next · in ${mins(nn.next.in)}</span>`:""}${esc(x.text)}${x.note?`<small>${esc(x.note)}</small>`:""}</span>${dots("edR",`data-id="${esc(x.id)}"`)}</div>`}).join(""):`<p class="empty">Nothing scheduled. Add with +.</p>`;
+ if(EXT.schedExtra)h+=EXT.schedExtra(items,sel);
  const tk=[...(d.tasks||[]),...rTasks(sel)].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")),co=carried();
  h+=`</div><div class="card"><h3>To do <span class="n">${tk.filter(t=>t.done).length}/${tk.length}</span></h3><form class="add" id="taskF" style="margin:10px 0 0"><input type="text" id="tTx" placeholder="Add a task" aria-label="Task" autocomplete="off" enterkeyhint="done"><button class="go">Add</button></form><div class="hint" id="qa" style="margin:6px 0 4px">${esc(qaHint(""))}</div>${tk.map(t=>taskRow(sel,t)).join("")}`;
  if(co.length)h+=`<div class="lbl">From earlier days<span><button class="chip" data-a="moveAll" style="min-height:32px;padding:4px 10px">Move all here</button></span></div>${co.map(([k,t])=>`<div class="row"><span class="tx">${esc(t.text)}<small>${esc(dname(k,{weekday:"short",month:"short",day:"numeric"}))}</small></span><button class="chip" data-a="moveK" data-k="${k}" data-id="${esc(t.id)}">Move here</button></div>`).join("")}`;
@@ -267,7 +270,7 @@ function focusView(){const el=document.getElementById("focus"),fr=cfg().focusRun
  el.innerHTML=`<div class="fbox"><p class="flabel">${done?"Session complete":"Focusing on"}</p><h2>${esc(fr.label||"Deep work")}</h2>
  <div class="fring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="var(--c4)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-left/tot)}" transform="rotate(-90 50 50)"/></svg><b id="fclock">${done?"✓":mm+":"+pad(ss)}</b></div>
  ${done?`<p class="fmsg">${Math.round(tot/60000)} minutes of focus. Nice work.</p><div class="fact">${fr.ref?`<button class="go" data-a="fEnd" data-done="1">Mark it done</button>`:""}<button class="chip" data-a="fEnd">Close</button></div>`
- :`<div class="fact"><button class="chip" data-a="fMore">+5 min</button><button class="chip" data-a="fEnd">End early</button></div><p class="fmsg">You'll get a notification when time's up, even if you leave the app.</p>`}</div>`;
+ :`<div class="fact"><button class="chip" data-a="fMore">+5 min</button><button class="chip" data-a="fEnd">End early</button></div><p class="fmsg">${N.isNative?"You'll get a notification when time's up, even if you leave the app.":"Keep this open. You'll see it finish here."}</p>`}</div>`;
  if(!done&&!fTick)fTick=setInterval(()=>{const f=cfg().focusRun;if(!f){clearInterval(fTick);fTick=0;return}const l=f.end-Date.now();if(l<=0){clearInterval(fTick);fTick=0;N.haptic();focusView();return}const c=document.getElementById("fclock");if(c)c.textContent=Math.floor(l/60000)+":"+pad(Math.floor(l/1000)%60);const r=document.querySelector(".fring circle:last-child");if(r)r.setAttribute("stroke-dashoffset",C*(1-l/(f.end-f.start)))},1000)}
 function startFocus(label,ref,defMin){form({title:"Start a focus session",text:label?label:"Put your phone down and work on one thing.",okLabel:"Start",fields:[{k:"m",l:"Minutes",t:"select",o:["15","25","45","60","90"],v:String(defMin||25)}],ok:v=>{const m=+v.m||25,now=Date.now();cfg().focusRun={start:now,end:now+m*60000,label:label||"",ref,k:sel};save("config");askNotif();focusView()}})}
 function endFocus(markDone){const c=cfg(),fr=c.focusRun;if(!fr)return;const min=Math.max(0,Math.round((Math.min(Date.now(),fr.end)-fr.start)/60000));delete c.focusRun;
@@ -295,12 +298,12 @@ function ago(iso){if(!iso)return"";const d=new Date(iso),days=Math.floor((Date.n
 function drawer(){const c=cfg(),pre=localStorage.getItem("mydaytracker-has-pre");
  const store=N.platform==="ios"?"iCloud Drive":N.platform==="android"?"Google Drive":"iCloud Drive or Google Drive";
  return`<div class="ds"><div class="dl">Your name</div><button class="chip" data-a="name">${esc(c.name||"Add your name")} · Change</button></div>
-<div class="ds"><div class="dl">Backup</div><p class="hint">Everything you add is saved on this phone only. Save a backup file to ${store} (or anywhere you like) to keep it safe or move it to a new phone.</p><p class="hint">${c.lastBackupAt?"Last backup: "+esc(ago(c.lastBackupAt)):"No backup yet."}</p><div class="btns"><button class="go" data-a="bk">Back up now</button><button class="chip" data-a="restore">Restore from a backup</button>${pre?`<button class="chip" data-a="undoRestore">Undo last restore</button>`:""}</div>
+${EXT.drawerTop?EXT.drawerTop():""}<div class="ds"><div class="dl">Backup</div>${EXT.drawerBackup?EXT.drawerBackup():""}<p class="hint"${EXT.drawerBackup?" hidden":""}>Everything you add is saved on this phone only. Save a backup file to ${store} (or anywhere you like) to keep it safe or move it to a new phone.</p><p class="hint">${c.lastBackupAt?"Last backup: "+esc(ago(c.lastBackupAt)):"No backup yet."}</p><div class="btns"><button class="go" data-a="bk">Back up now</button><button class="chip" data-a="restore">Restore from a backup</button>${pre?`<button class="chip" data-a="undoRestore">Undo last restore</button>`:""}</div>
 <details class="gd"><summary>How backup works</summary><p>Tap Back up now, then pick <b>Save to Files → iCloud Drive</b>, or <b>Drive</b> for Google Drive. To bring it back, tap Restore and choose that file. Your phone's own iCloud or Google backup also includes this app's data.</p></details></div>
 <div class="ds"><div class="dl">Look</div><div class="btns">${["auto","light","dark"].map(m=>`<button class="chip${((c.theme||{}).mode||"auto")===m?" on":""}" data-a="mode" data-v="${m}">${m==="auto"?"Match phone":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div><div class="swatches">${Object.entries(ACCENTS).map(([n,col])=>`<button class="sw${((c.theme||{}).accent||"Periwinkle")===n?" on":""}" data-a="accent" data-v="${n}" style="background:${col}" aria-label="${n} accent"></button>`).join("")}</div></div>
 <div class="ds"><div class="dl">Habits</div><p class="hint">Going on holiday or feeling unwell? Pause habits and your streaks stay safe. For one day, use ⋯ → Rest day on a habit.</p>${paused(today)?`<button class="chip" data-a="resume">Resume habits</button>`:`<button class="chip" data-a="pause">Pause all habits</button>`}</div>
-<div class="ds"><div class="dl">Reminders</div><p class="hint">Tasks with a time and habits with a reminder time send a notification on this phone.</p><button class="chip" data-a="autoRem">Remind me for timed tasks: ${c.autoRem===false?"Off":"On"}</button></div>
-<div class="ds"><div class="dl">Privacy</div><p class="hint">No account, no ads, no tracking. Nothing leaves your phone unless you save a backup yourself.</p></div>
+<div class="ds"><div class="dl">Reminders</div><p class="hint">${EXT.remindText||"Tasks with a time and habits with a reminder time send a notification on this phone."}</p><button class="chip" data-a="autoRem">Remind me for timed tasks: ${c.autoRem===false?"Off":"On"}</button></div>
+${EXT.drawerExtra?EXT.drawerExtra():`<div class="ds"><div class="dl">Privacy</div><p class="hint">No account, no ads, no tracking. Nothing leaves your phone unless you save a backup yourself.</p></div>`}
 <div class="ds"><div class="dl">Data</div><div class="btns"><button class="chip" data-a="csv">Export to spreadsheet (CSV)</button><button class="chip dz" data-a="wipe">Start fresh (clear all data)</button></div></div>
 <p class="hint" style="text-align:center">My Day · version 1.0</p>`}
 
@@ -326,7 +329,7 @@ async function wipeAll(){for(const id of Object.keys(docs))delete docs[id];await
 function form(o){const ov=document.getElementById("ovl");
  ov.innerHTML=`<div class="ov"><form class="fm" id="fm"><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}${o.fields.map(f=>f.t==="days"?`<fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;color:var(--mute);margin-bottom:4px">${esc(f.l)}</legend><div class="seg">${WD.map((w,i)=>`<label class="chip dchip"><input type="checkbox" name="${f.k}" value="${i}"${(!f.v||!f.v.length||f.v.includes(i))?" checked":""}> ${w}</label>`).join("")}</div></fieldset>`:`<label>${esc(f.l)}${f.t==="select"?`<select name="${f.k}">${f.o.map(x=>`<option${x===f.v?" selected":""}>${esc(x)}</option>`).join("")}</select>`:f.t==="area"?`<textarea name="${f.k}">${esc(f.v)}</textarea>`:`<input name="${f.k}" type="${f.t||"text"}" value="${esc(f.v??"")}"${f.req?" required":""}${f.t==="number"?' inputmode="numeric"':""}>`}</label>`).join("")}
  ${o.extra?`<div class="xbtns">${o.extra.map((x,i)=>`<button type="button" class="chip" data-x="${i}">${x.l}</button>`).join("")}</div>`:""}<div class="act">${o.del?`<button type="button" class="del" id="fDel">${esc(o.delLabel||"Delete")}</button>`:""}${o.noCancel?"":`<button type="button" class="chip" id="fX">${esc(o.cancelLabel||"Cancel")}</button>`}<button class="go">${esc(o.okLabel||"Save")}</button></div></form></div>`;
- const close=()=>{ov.innerHTML=""};
+ const close=()=>{ov.innerHTML="";if(deferred)setTimeout(softRender,60)};
  const fx=document.getElementById("fX");if(fx)fx.onclick=()=>{close();o.cancel&&o.cancel()};
  ov.firstChild.onclick=e=>{if(e.target===ov.firstChild&&!o.noCancel)close()};
  if(o.del)document.getElementById("fDel").onclick=()=>{o.del();close()};
@@ -388,7 +391,7 @@ const A={
  hx:b=>{const k=b.dataset.k,d=day(k),id=b.dataset.id,h=byId(cfg().habits,id),need=h?hNeed(h):1;justTick=id;N.haptic();if(b.dataset.inc&&need>1){const v=hVal(h,d);if(v>=need)delete d.hab[id];else d.hab[id]=v+1}else if(hVal(h,d)>=need)delete d.hab[id];else d.hab[id]=need===1?1:need;save("d-"+k)},
  tH:b=>{const d=day(sel),id=b.dataset.id,h=byId(cfg().habits,id),need=h?hNeed(h):1;justTick=id;N.haptic();if(need===1){if(d.hab[id]===1)delete d.hab[id];else d.hab[id]=1}else{const v=hVal(h,d);d.hab[id]=v>=need?0:v+1;if(!d.hab[id])delete d.hab[id]}save("d-"+sel)},
  hMinus:b=>{const d=day(sel),id=b.dataset.id,h=byId(cfg().habits,id),v=hVal(h,d);if(v<=1)delete d.hab[id];else d.hab[id]=v-1;save("d-"+sel)},
- addK:()=>{const t=document.getElementById("tTx");if(!t.value.trim()){t.focus();return}const q=parseTask(t.value);const nt={id:uid8(),text:q.text,time:q.time,pri:q.pri,done:false};if(q.time&&cfg().autoRem!==false&&N.isNative){nt.rem=true;askNotif()}t.value="";
+ addK:()=>{const t=document.getElementById("tTx");if(!t.value.trim()){t.focus();return}const q=parseTask(t.value);const nt={id:uid8(),text:q.text,time:q.time,pri:q.pri,done:false};if(q.time&&cfg().autoRem!==false&&N.canRemind){nt.rem=true;askNotif()}t.value="";
   if(q.rep){const c=cfg();c.rtasks=c.rtasks||[];c.rtasks.push({...nt,done:undefined,...mkRep(q.rep,q.date)});msg="Repeats "+repLabel(mkRep(q.rep,q.date)).toLowerCase()+".";save("config");setTimeout(()=>document.getElementById("tTx")?.focus());return}
   day(q.date).tasks.push(nt);if(q.date!==sel)msg="Added to "+dname(q.date,{weekday:"long",month:"short",day:"numeric"})+".";save("d-"+q.date);setTimeout(()=>document.getElementById("tTx")?.focus())},
  tK:b=>{const k=b.dataset.k,x=byId(day(k).tasks,b.dataset.id);justTick=x.id;x.done=!x.done;if(x.done)N.haptic();save("d-"+k)},
@@ -398,13 +401,13 @@ const A={
    if(rk){rm(d.tasks,x.id);const c=cfg();c.rtasks=c.rtasks||[];c.rtasks.push({id:x.id,text:x.text,time:x.time,pri:x.pri,rem:x.rem,...mkRep(rk,nk)});if(x.done){const nd=day(nk);nd.rdone=nd.rdone||{};nd.rdone[x.id]=1;save("d-"+nk,1)}save("config",1);save("d-"+k);return}
    if(nk!==k){rm(d.tasks,x.id);day(nk).tasks.push(x);save("d-"+nk,1)}save("d-"+k)},del:()=>{rm(d.tasks,x.id);save("d-"+k)}})},
  tR:b=>{const k=b.dataset.k,d=day(k),id=b.dataset.id;d.rdone=d.rdone||{};justTick=id;if(d.rdone[id])delete d.rdone[id];else{d.rdone[id]=1;N.haptic()}save("d-"+k)},
- remR:async b=>{const r=byId(cfg().rtasks||[],b.dataset.id);if(!r)return;if(r.rem){delete r.rem;save("config");return}if(!N.isNative){note("Reminders work in the phone app.");return}r.rem=true;save("config");if(await askNotif())note("You'll be reminded at "+fmtT(r.time)+" each time.")},
+ remR:async b=>{const r=byId(cfg().rtasks||[],b.dataset.id);if(!r)return;if(r.rem){delete r.rem;save("config");return}if(!N.canRemind){note("Reminders work in the phone app.");return}r.rem=true;save("config");if(await askNotif())note("You'll be reminded at "+fmtT(r.time)+" each time.")},
  edRT:b=>{const k=b.dataset.k,c=cfg(),r=byId(c.rtasks||[],b.dataset.id);if(!r)return;form({title:"Edit repeating task",text:repLabel(r)+", since "+dname(r.from,{month:"short",day:"numeric"})+".",fields:[{k:"text",l:"Task",v:r.text,req:1},{k:"time",l:"Time",t:"time",v:r.time||""},{k:"pri",l:"Priority",t:"select",o:Object.keys(PRI),v:r.pri||"none"},{k:"rep",l:"Repeat",t:"select",o:Object.values(REPS),v:REPS[r.rep]}],
   extra:[{l:ICON.timer+" Focus on this",f:()=>startFocus(r.text,{t:"r",id:r.id})}],
   ok:v=>{r.text=v.text;r.time=v.time;r.pri=v.pri;const rk=Object.keys(REPS).find(x=>REPS[x]===v.rep);if(rk&&rk!==r.rep)Object.assign(r,{rep:rk,wd:wd(k),dom:pk(k).getDate()});save("config")},
   delLabel:"Stop repeating",del:()=>{if(k<=r.from)rm(c.rtasks,r.id);else r.until=add(k,-1);save("config")}})},
  rem:async b=>{const k=b.dataset.k,x=byId(day(k).tasks,b.dataset.id);if(!x)return;if(remOn(x)){delete x.rem;delete x.ev;save("d-"+k);return}
-  if(!N.isNative){note("Reminders work in the phone app.");return}x.rem=true;save("d-"+k);if(await askNotif())note("Reminder set for "+fmtT(x.time)+".")},
+  if(!N.canRemind){note("Reminders work in the phone app.");return}x.rem=true;save("d-"+k);if(await askNotif())note("Reminder set for "+fmtT(x.time)+".")},
  autoRem:()=>{const c=cfg();c.autoRem=c.autoRem===false;save("config")},
  moveK:b=>{const k=b.dataset.k,d=day(k),x=byId(d.tasks,b.dataset.id);rm(d.tasks,x.id);day(sel).tasks.push(x);save("d-"+k,1);save("d-"+sel)},
  moveAll:()=>{for(const[k,t]of carried()){rm(day(k).tasks,t.id);day(sel).tasks.push(t)}save("d-"+sel)},
@@ -449,6 +452,13 @@ document.addEventListener("submit",e=>{if(e.target.id==="taskF"){e.preventDefaul
 document.addEventListener("input",e=>{if(!ready)return;if(e.target.id==="jWin"||e.target.id==="jNote"){const d=day(sel);if(e.target.id==="jWin")d.win=e.target.value;else d.jr=e.target.value;save("d-"+sel,1);return}if(e.target.id==="tTx"){const h=document.getElementById("qa");if(h)h.textContent=qaHint(e.target.value);return}if(e.target.id!=="nT"&&e.target.id!=="nB")return;const NN=D("notes",{pages:[]}),P=NN.pages.find(p=>p.id===noteSel)||NN.pages[0];if(!P)return;if(e.target.id==="nT")P.title=e.target.value;else P.body=e.target.value;P.at=Date.now();save("notes",1)});
 document.getElementById("restoreF").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)restoreFile(f)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("drw").hidden=true;document.getElementById("ovl").innerHTML=""}});
+let deferred=false;
+function busy(){const a=document.activeElement;return!!(document.getElementById("ovl").innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))}
+function softRender(){if(busy()){deferred=true;return}deferred=false;render()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(deferred&&!busy())softRender()},80));
+/* another device changed some documents (Claude web version) */
+function remote(ch){for(const[k,v]of ch){if(v===null)delete docs[k];else docs[k]=v}applyTheme();focusView();softRender()}
+window.MyDay={softRender,note,remote,docs,cfg,day,peek,hNeed,hVal,save,get ready(){return ready},get today(){return today},get sel(){return sel},add,fmtT,esc,tMin};
 function tickClock(){const t=key(new Date());if(t!==today){if(sel===today)sel=t;today=t;queueNotifs()}const a=document.activeElement;if(!document.getElementById("ovl").innerHTML&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
 setInterval(tickClock,60000);
 N.on("pause",()=>{if(saveT)persist()});
@@ -457,7 +467,7 @@ N.on("backButton",()=>{const ov=document.getElementById("ovl"),d=document.getEle
 window.addEventListener("pagehide",()=>{if(saveT)persist()});
 
 /* ---------- start ---------- */
-(async()=>{let s=null;try{s=await N.load()}catch(e){}
+(async()=>{let s=null;try{s=await N.load()}catch(e){}if(N.onRemote)N.onRemote(remote);
  if(!s){try{const old=JSON.parse(localStorage.getItem("mydaytracker-v1")||"null");if(old&&typeof old==="object")s={data:old}}catch(e){}}
  const d=s&&(s.data&&typeof s.data==="object"?s.data:null);if(d)Object.assign(docs,d);
  ready=true;applyTheme();render();focusView();N.hideSplash();
