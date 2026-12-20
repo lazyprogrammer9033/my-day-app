@@ -10,7 +10,7 @@ const TABS0=[["today","Today"],["habits","Habits"],["notes","Notes"]],INS=["insi
 function tabsNow(){const t=TABS0.slice(0,2);const ks=Object.keys(docs);
  if(ks.some(k=>k.startsWith("d-")&&(docs[k].wo||[]).length))t.push(["fitness","Fitness"]);
  if(ks.some(k=>k.startsWith("meals-")&&(docs[k].d||[]).some(a=>a&&a.length))||(docs.groceries&&(docs.groceries.lists||[]).length))t.push(["meals","Meals"]);
- t.push(INS,TABS0[2]);return t}
+ t.push(INS,TABS0[2]);if(docs.ainews&&(docs.ainews.items||[]).length)t.push(["news","News"]);return t}
 const COLS=["var(--c3)","var(--c4)","var(--c1)","var(--c2)"];
 const GOALS=["Every day","6× a week","5× a week","4× a week","3× a week","2× a week","1× a week"];const goalN=l=>l==="Every day"?7:parseInt(l)||7;const goalL=n=>!n||n>=7?"Every day":n+"× a week";
 const habFrom=(x,v)=>{x.name=v.name;x.per=goalN(v.per);const ev=Math.max(0,Math.min(12,parseInt(v.every)||0));let n=Math.max(1,Math.min(24,parseInt(v.count)||1));if(ev){x.every=ev;n=Math.max(1,Math.floor(14/ev))}else delete x.every;x.count=n;return x};
@@ -239,6 +239,26 @@ function vNotes(){const NN=D("notes",{pages:[]}),P=NN.pages.find(p=>p.id===noteS
  return`<div style="height:16px"></div><div class="g2 g12"><div class="card"><h3>Pages<button class="plus" data-a="newNote" aria-label="New page">+</button></h3>${NN.pages.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>`<button class="list${P&&p.id===P.id?" on":""}" data-a="selNote" data-id="${esc(p.id)}"><b>${esc(p.title||"Untitled")}</b><small style="display:block;opacity:.7">${esc((p.body||"").slice(0,60))}</small></button>`).join("")||`<p class="empty">Ideas, journal, lists. Start a page with +.</p>`}</div>
  <div class="card">${P?`<input class="ttl" id="nT" value="${esc(P.title)}" placeholder="Untitled" aria-label="Title"><textarea class="note" id="nB" placeholder="Start writing" aria-label="Note">${esc(P.body)}</textarea><div style="display:flex;margin-top:8px"><span class="hint" style="margin:8px 0">Saves as you type</span><button class="del" style="margin-left:auto" data-a="delNote" data-id="${esc(P.id)}">Delete page</button></div>`:`<p class="empty">No page open.</p>`}</div></div>`}
 
+/* ---------- AI news: docs.ainews is written each morning by a scheduled Claude task (Claude web version) ---------- */
+let newsCo="All";
+const NEWS_COL={Anthropic:"#d97757",OpenAI:"#10a37f",Google:"#4285f4",Meta:"#0866ff",Microsoft:"#00a4ef",Apple:"#8e8e93",Nvidia:"#76b900",xAI:"#6b6b6b",Amazon:"#ff9900",Mistral:"#fa520f"};
+function newsAgo(iso){const t=Date.parse(iso||"");if(!t)return"";const d=new Date(t),k=key(d);return k===today?"Today":k===add(today,-1)?"Yesterday":d.toLocaleDateString([],{month:"short",day:"numeric"})}
+function vNews(){const N0=docs.ainews||{items:[]},its=N0.items||[];
+ const cos=["All",...[...new Set(its.map(x=>x.co||"Other"))]];if(!cos.includes(newsCo))newsCo="All";
+ const list=its.filter(x=>newsCo==="All"||(x.co||"Other")===newsCo);
+ const up=N0.updatedAt?new Date(N0.updatedAt):null,stale=N0.date&&N0.date!==today;
+ const when=up?(key(up)===today?"Today":up.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"}))+" at "+fmtT(pad(up.getHours())+":"+pad(up.getMinutes())):"";
+ return`<div class="nav" style="margin-top:16px"><h2>Top AI news</h2><span class="hint" style="margin:0 0 0 auto">${when?"Updated "+esc(when):""}</span></div>
+ ${stale?`<p class="msg" role="status">Today's update hasn't arrived yet. This is the latest list. A fresh one comes every morning around 8 AM.</p>`:""}
+ <div class="seg news-seg" style="margin:4px 0 14px">${cos.map(c=>`<button class="chip${c===newsCo?" on":""}" data-a="newsCo" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+ <div class="news">${list.map(x=>{const i=its.indexOf(x)+1,col=NEWS_COL[x.co]||"var(--c4)";
+  return`<article class="card nw"><div class="nwh"><span class="nwn">${i}</span><span class="nwco" style="--nc:${col}">${esc(x.co||"Other")}</span><span class="nwt">${esc(newsAgo(x.at)||x.when||"")}</span></div>
+  <h3 class="nwtt">${esc(x.title||"")}</h3>${x.sum?`<p class="nwsum">${esc(x.sum)}</p>`:""}
+  ${(x.pts||[]).length?`<ul class="nwpts">${x.pts.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+  ${x.why?`<p class="nwwhy"><b>Why it matters</b> ${esc(x.why)}</p>`:""}
+  ${x.url?`<a class="nwsrc" href="${esc(x.url)}" target="_blank" rel="noopener">Read on ${esc(x.src||"source")} ↗</a>`:""}</article>`}).join("")||`<p class="empty">No stories for ${esc(newsCo)} today.</p>`}</div>
+ <p class="hint">Picked each morning from news published in the last 24 hours. Tap a story's link for the full article.</p>`}
+
 /* ---------- insights ---------- */
 let insP="week",insSel=null;
 const fmtMin=m=>m>=60?Math.floor(m/60)+"h "+(m%60?m%60+"m":""):m+"m";
@@ -317,7 +337,7 @@ function render(){
  const H=document.getElementById("hero");H.hidden=tab!=="today";if(tab==="today")H.innerHTML=hero();
  const top=msg?`<div class="msg" role="status">${esc(msg)}</div>`:"";
  const nav=tab==="today"?weekStrip():(tab==="fitness"||tab==="meals")?`<div style="height:30px"></div>`+weekStrip():"";
- const v=({today:vToday,habits:vHabits,notes:vNotes,fitness:vFit,meals:vMeals,insights:vInsights}[tab]||vToday)();
+ const v=({today:vToday,habits:vHabits,notes:vNotes,news:vNews,fitness:vFit,meals:vMeals,insights:vInsights}[tab]||vToday)();
  document.getElementById("main").innerHTML=nav+top+v+`<div style="height:24px"></div>`;
  for(const k in keep){const el=document.getElementById(k);if(el&&!el.value)el.value=keep[k]}
  if(fid&&!["nT","nB","jWin","jNote"].includes(fid)){const el=document.getElementById(fid);el&&el.focus()}
@@ -368,6 +388,7 @@ const A={
  menu:()=>{const d=document.getElementById("drw");d.hidden=!d.hidden;if(!d.hidden)d.querySelector(".mx").focus()},
  tab:b=>{if(b.dataset.k==="today"&&tab==="today")sel=today;if(b.dataset.k==="habits")hrId=null;tab=b.dataset.k;render();window.scrollTo(0,0)},
  day:b=>{sel=b.dataset.k;render()},
+ newsCo:b=>{newsCo=b.dataset.v;render()},
  wk:b=>{sel=add(sel,+b.dataset.n);render()},
  bk:()=>doBackup(),
  restore:()=>{const f=document.getElementById("restoreF");f.value="";f.click()},
