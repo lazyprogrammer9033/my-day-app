@@ -182,19 +182,36 @@ textarea.note{width:100%;min-height:340px;resize:vertical;line-height:1.6}
 .hcal{max-width:440px}
 
 /* AI news */
+.nwhero{display:flex;align-items:center;gap:14px;margin:18px 0 12px}.nwhero h2{margin:2px 0 0}
+.nwdate{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c4)}
+.nwring{margin-left:auto;flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--bg) 78%,transparent 80%),conic-gradient(var(--c4) calc(var(--p)*1%),var(--soft) 0);line-height:1.05}
+.nwring b{font-size:15px}.nwring small{font-size:10.5px;color:var(--mute)}
+.nwbrief{margin:0 0 14px}.nwbrief ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55}.nwbrief li{margin:3px 0}
+.nwkick{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--nc,var(--c4))}
 .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.nw{display:flex;flex-direction:column;gap:8px}
-.nwh{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nw{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--nc);transition:opacity .2s}
+.nw.rd:not(.nwtop){opacity:.62}
+.nwtop{margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--nc) 16%,transparent),transparent 65%),var(--card,transparent)}
+.nwtop .nwtt{font-size:21px}
+.nwh{display:flex;align-items:center;gap:7px;font-size:12.5px;flex-wrap:wrap}
 .nwn{width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
 .nwco{padding:3px 10px;border-radius:99px;font-weight:700;color:var(--nc);background:color-mix(in srgb,var(--nc) 14%,transparent)}
+.nwtag{padding:3px 9px;border-radius:99px;font-weight:600;background:var(--soft);color:var(--mute)}
 .nwt{margin-left:auto;color:var(--mute)}
 .nwtt{font-size:17px;line-height:1.3;margin:0}
 .nwsum{margin:0;font-size:14.5px;line-height:1.5}
 .nwpts{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.nwpts li{margin:2px 0}
 .nwwhy{margin:0;font-size:13.5px;line-height:1.45;color:var(--mute)}.nwwhy b{color:inherit;font-weight:700;margin-right:4px}
-.nwsrc{margin-top:auto;font-weight:700;font-size:14px;color:var(--c4);text-decoration:none;padding-top:4px}
-.news-seg .chip{flex:none;white-space:nowrap;min-height:34px;padding:4px 12px;font-size:13px}
-@media(max-width:700px){.news{grid-template-columns:minmax(0,1fr)}.news-seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+.nwact{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.nwsrc{font-weight:700;font-size:14px;color:var(--c4);text-decoration:none}
+.nwb{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--soft);font-weight:600;font-size:13px}
+.nwb.on{background:color-mix(in srgb,var(--c4) 18%,transparent);color:var(--c4)}
+.news-seg{margin:0 0 14px}.news-seg .chip{flex:none;white-space:nowrap;min-height:34px;padding:4px 12px;font-size:13px}
+.nbrief{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 14px;padding:14px 18px;border-left:4px solid var(--nc)}
+.nbi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--nc);background:color-mix(in srgb,var(--nc) 14%,transparent)}
+.nbt{min-width:0;flex:1}.nbt small{display:block;font-size:12px;color:var(--mute);font-weight:600}.nbt b{display:block;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nba{font-size:24px;color:var(--mute)}
+@media(max-width:700px){.news{grid-template-columns:minmax(0,1fr)}.news-seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nwtop .nwtt{font-size:19px}}
 
 /* Claude web version extras */
 .sdot{width:10px;height:10px;border-radius:50%;flex:none;margin:0 4px;background:#e0b252;box-shadow:0 0 0 4px color-mix(in srgb,#e0b252 22%,transparent);transition:background .3s,box-shadow .3s}
@@ -503,7 +520,7 @@ function vToday(){const c=cfg(),d=peek(sel);
  const items=[...c.routine.filter(x=>onDay(x,sel)).map(x=>({...x,rt:1})),...(d.extra||[])].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
  const sd=items.filter(x=>d.sched[x.id]).length,nn=nowNext(items,d);
  let h=paused(sel)?`<div class="msg">Habits are paused${c.pause.until?" until "+esc(dname(c.pause.until,{weekday:"short",month:"short",day:"numeric"})):""}. Streaks are safe. <button class="chip" data-a="resume" style="min-height:30px;padding:2px 10px;margin-left:6px">Resume now</button></div>`:"";
- h+=`<div class="grid"><div class="card"><h3>Schedule <span class="n">${sd}/${items.length}</span><button class="plus" data-a="addR" aria-label="Add to schedule">+</button></h3>`;
+ h+=newsBrief();h+=`<div class="grid"><div class="card"><h3>Schedule <span class="n">${sd}/${items.length}</span><button class="plus" data-a="addR" aria-label="Add to schedule">+</button></h3>`;
  h+=items.length?items.map(x=>{const isNow=nn.now&&nn.now.id===x.id;return`<div class="row${d.sched[x.id]?" done":""}${isNow?" nowrow":""}"><button class="ck${d.sched[x.id]?" on":""}" data-a="tS" data-id="${esc(x.id)}" aria-label="Tick">${d.sched[x.id]?"✓":""}</button><span class="tm">${esc(fmtT(x.time))}</span><span class="tx">${isNow?`<span class="nowl"><span class="now">Now · ${mins(nn.now.left)} left</span><button class="fchip" data-a="focus" data-t="s" data-id="${esc(x.id)}">${ICON.timer} Focus</button></span>`:nn.next&&nn.next.id===x.id?`<span class="now nx">Next · in ${mins(nn.next.in)}</span>`:""}${esc(x.text)}${x.note?`<small>${esc(x.note)}</small>`:""}</span>${dots("edR",`data-id="${esc(x.id)}"`)}</div>`}).join(""):`<p class="empty">Nothing scheduled. Add with +.</p>`;
  if(EXT.schedExtra)h+=EXT.schedExtra(items,sel);
  const tk=[...(d.tasks||[]),...rTasks(sel)].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")),co=carried();
@@ -599,25 +616,47 @@ function vNotes(){const NN=D("notes",{pages:[]}),P=NN.pages.find(p=>p.id===noteS
  return`<div style="height:16px"></div><div class="g2 g12"><div class="card"><h3>Pages<button class="plus" data-a="newNote" aria-label="New page">+</button></h3>${NN.pages.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>`<button class="list${P&&p.id===P.id?" on":""}" data-a="selNote" data-id="${esc(p.id)}"><b>${esc(p.title||"Untitled")}</b><small style="display:block;opacity:.7">${esc((p.body||"").slice(0,60))}</small></button>`).join("")||`<p class="empty">Ideas, journal, lists. Start a page with +.</p>`}</div>
  <div class="card">${P?`<input class="ttl" id="nT" value="${esc(P.title)}" placeholder="Untitled" aria-label="Title"><textarea class="note" id="nB" placeholder="Start writing" aria-label="Note">${esc(P.body)}</textarea><div style="display:flex;margin-top:8px"><span class="hint" style="margin:8px 0">Saves as you type</span><button class="del" style="margin-left:auto" data-a="delNote" data-id="${esc(P.id)}">Delete page</button></div>`:`<p class="empty">No page open.</p>`}</div></div>`}
 
-/* ---------- AI news: docs.ainews is written each morning by a scheduled Claude task (Claude web version) ---------- */
-let newsCo="All";
-const NEWS_COL={Anthropic:"#d97757",OpenAI:"#10a37f",Google:"#4285f4",Meta:"#0866ff",Microsoft:"#00a4ef",Apple:"#8e8e93",Nvidia:"#76b900",xAI:"#6b6b6b",Amazon:"#ff9900",Mistral:"#fa520f"};
+/* ---------- AI news: docs.ainews is written each morning by a scheduled Claude task (Claude web version).
+   docs.newsread {date,ids} = stories read today; docs.newssaved {items} = stories saved for later (kept across days). ---------- */
+let newsCo="All";const newsOpen=new Set();
+const NEWS_COL={Anthropic:"#d97757",OpenAI:"#10a37f",Google:"#4285f4",Meta:"#0866ff",Microsoft:"#00a4ef",Apple:"#8e8e93",Nvidia:"#76b900",xAI:"#6b6b6b",Amazon:"#ff9900",Mistral:"#fa520f",Perplexity:"#20808d"};
+const newsCol=co=>NEWS_COL[co]||"var(--c4)";
+const nid=x=>x.url||x.title||"";
 function newsAgo(iso){const t=Date.parse(iso||"");if(!t)return"";const d=new Date(t),k=key(d);return k===today?"Today":k===add(today,-1)?"Yesterday":d.toLocaleDateString([],{month:"short",day:"numeric"})}
-function vNews(){const N0=docs.ainews||{items:[]},its=N0.items||[];
- const cos=["All",...[...new Set(its.map(x=>x.co||"Other"))]];if(!cos.includes(newsCo))newsCo="All";
- const list=its.filter(x=>newsCo==="All"||(x.co||"Other")===newsCo);
- const up=N0.updatedAt?new Date(N0.updatedAt):null,stale=N0.date&&N0.date!==today;
- const when=up?(key(up)===today?"Today":up.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"}))+" at "+fmtT(pad(up.getHours())+":"+pad(up.getMinutes())):"";
- return`<div class="nav" style="margin-top:16px"><h2>Top AI news</h2><span class="hint" style="margin:0 0 0 auto">${when?"Updated "+esc(when):""}</span></div>
- ${stale?`<p class="msg" role="status">Today's update hasn't arrived yet. This is the latest list. A fresh one comes every morning around 8 AM.</p>`:""}
- <div class="seg news-seg" style="margin:4px 0 14px">${cos.map(c=>`<button class="chip${c===newsCo?" on":""}" data-a="newsCo" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
- <div class="news">${list.map(x=>{const i=its.indexOf(x)+1,col=NEWS_COL[x.co]||"var(--c4)";
-  return`<article class="card nw"><div class="nwh"><span class="nwn">${i}</span><span class="nwco" style="--nc:${col}">${esc(x.co||"Other")}</span><span class="nwt">${esc(newsAgo(x.at)||x.when||"")}</span></div>
-  <h3 class="nwtt">${esc(x.title||"")}</h3>${x.sum?`<p class="nwsum">${esc(x.sum)}</p>`:""}
-  ${(x.pts||[]).length?`<ul class="nwpts">${x.pts.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
-  ${x.why?`<p class="nwwhy"><b>Why it matters</b> ${esc(x.why)}</p>`:""}
-  ${x.url?`<a class="nwsrc" href="${esc(x.url)}" target="_blank" rel="noopener">Read on ${esc(x.src||"source")} ↗</a>`:""}</article>`}).join("")||`<p class="empty">No stories for ${esc(newsCo)} today.</p>`}</div>
- <p class="hint">Picked each morning from news published in the last 24 hours. Tap a story's link for the full article.</p>`}
+function newsRead(){const N0=docs.ainews||{},r=D("newsread",{date:"",ids:[]});if(r.date!==(N0.date||"")){r.date=N0.date||"";r.ids=[]}return r}
+const isRead=x=>newsRead().ids.includes(nid(x));
+const isSaved=x=>((docs.newssaved||{}).items||[]).some(y=>nid(y)===nid(x));
+function newsBrief(){/* small card on Today */const N0=docs.ainews;if(!N0||!(N0.items||[]).length||sel!==today)return"";
+ const its=N0.items,unread=its.filter(x=>!isRead(x)).length,top=its[0];
+ return`<button class="card nbrief" data-a="tab" data-k="news" style="--nc:${newsCol(top.co)}"><span class="nbi">${ICON_NEWS}</span><span class="nbt"><small>Morning AI briefing · ${unread?unread+" unread":"all read"}</small><b>${esc(top.title)}</b></span><span class="nba" aria-hidden="true">›</span></button>`}
+const ICON_NEWS=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>`;
+function newsCard(x,i,top){const col=newsCol(x.co),rd=isRead(x),sv=isSaved(x),open=top||newsOpen.has(nid(x)),id=esc(nid(x));
+ const more=(x.pts||[]).length||x.why;
+ return`<article class="card nw${top?" nwtop":""}${rd?" rd":""}" style="--nc:${col}">
+ <div class="nwh">${i?`<span class="nwn">${i}</span>`:""}<span class="nwco">${esc(x.co||"Other")}</span>${x.tag?`<span class="nwtag">${esc(x.tag)}</span>`:""}<span class="nwt">${rd?"Read · ":""}${esc(newsAgo(x.at)||"")}</span></div>
+ ${top?`<div class="nwkick">Top story</div>`:""}<h3 class="nwtt">${esc(x.title||"")}</h3>${x.sum?`<p class="nwsum">${esc(x.sum)}</p>`:""}
+ ${open&&more?`${(x.pts||[]).length?`<ul class="nwpts">${x.pts.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${x.why?`<p class="nwwhy"><b>Why it matters</b> ${esc(x.why)}</p>`:""}`:""}
+ <div class="nwact">${x.url?`<a class="nwsrc" href="${esc(x.url)}" target="_blank" rel="noopener" data-nread="${id}">Read on ${esc(x.src||"source")} ↗</a>`:""}<span style="flex:1"></span>
+ ${more&&!top?`<button class="nwb" data-a="newsMore" data-id="${id}" aria-expanded="${open}">${open?"Less":"Details"}</button>`:""}
+ <button class="nwb${sv?" on":""}" data-a="newsSave" data-id="${id}" aria-pressed="${sv}" aria-label="${sv?"Remove from saved":"Save for later"}">${sv?"★ Saved":"☆ Save"}</button>
+ <button class="nwb${rd?" on":""}" data-a="newsRd" data-id="${id}" aria-pressed="${rd}" aria-label="${rd?"Mark unread":"Mark read"}">✓</button></div></article>`}
+function vNews(){const N0=docs.ainews||{items:[]},its=N0.items||[],saved=(docs.newssaved||{}).items||[];
+ const cos=[...new Set(its.map(x=>x.co||"Other"))],chips=["All","Unread",...(saved.length?["Saved"]:[]),...cos];if(!chips.includes(newsCo))newsCo="All";
+ const pool=newsCo==="Saved"?saved:its,list=pool.filter(x=>newsCo==="All"||newsCo==="Saved"||(newsCo==="Unread"?!isRead(x):(x.co||"Other")===newsCo));
+ const up=N0.updatedAt?new Date(N0.updatedAt):null,stale=N0.date&&N0.date!==today,nRead=its.filter(isRead).length,pct=its.length?Math.round(nRead/its.length*100):0;
+ const when=up?(key(up)===today?"Today":up.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"}))+", "+fmtT(pad(up.getHours())+":"+pad(up.getMinutes())):"";
+ const showTop=newsCo==="All"&&list.length;
+ return`<div class="nwhero"><div><div class="nwdate">${esc(dname(today,{weekday:"long",month:"long",day:"numeric"}))}</div><h2>Morning AI briefing</h2><div class="hint" style="margin:4px 0 0">${when?"Updated "+esc(when)+" · ":""}${its.length} stories</div></div>
+ <div class="nwring" style="--p:${pct}" role="img" aria-label="${nRead} of ${its.length} read"><b>${nRead}/${its.length}</b><small>read</small></div></div>
+ ${stale?`<p class="msg" role="status">Today's update hasn't arrived yet, so this is the latest list. A fresh one comes every morning around 8 AM.</p>`:""}
+ ${(N0.brief||[]).length&&newsCo==="All"?`<div class="card nwbrief"><div class="nwkick">In 30 seconds</div><ul>${N0.brief.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
+ <div class="seg news-seg">${chips.map(c=>`<button class="chip${c===newsCo?" on":""}" data-a="newsCo" data-v="${esc(c)}">${c==="Unread"?`Unread ${its.length-nRead}`:c==="Saved"?`★ Saved ${saved.length}`:esc(c)}</button>`).join("")}</div>
+ ${showTop?newsCard(list[0],0,true):""}
+ <div class="news">${(showTop?list.slice(1):list).map(x=>newsCard(x,newsCo==="Saved"?0:its.indexOf(x)+1,false)).join("")||`<p class="empty">${newsCo==="Unread"?"You're all caught up. 🎉":newsCo==="Saved"?"Nothing saved yet. Tap ☆ Save on a story to keep it.":"No stories for "+esc(newsCo)+" today."}</p>`}</div>
+ <p class="hint">Picked each morning from AI news published in the last 24 hours. Saved stories stay until you remove them.</p>`}
+function newsFind(id){return(docs.ainews&&docs.ainews.items||[]).concat((docs.newssaved||{}).items||[]).find(x=>nid(x)===id)}
+function newsMark(id,on){const r=newsRead(),i=r.ids.indexOf(id);if(on&&i<0)r.ids.push(id);if(!on&&i>=0)r.ids.splice(i,1);save("newsread")}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-nread]");if(a)newsMark(a.dataset.nread,true)});
 
 /* ---------- insights ---------- */
 let insP="week",insSel=null;
@@ -749,6 +788,9 @@ const A={
  tab:b=>{if(b.dataset.k==="today"&&tab==="today")sel=today;if(b.dataset.k==="habits")hrId=null;tab=b.dataset.k;render();window.scrollTo(0,0)},
  day:b=>{sel=b.dataset.k;render()},
  newsCo:b=>{newsCo=b.dataset.v;render()},
+ newsMore:b=>{const id=b.dataset.id;newsOpen.has(id)?newsOpen.delete(id):newsOpen.add(id);render()},
+ newsRd:b=>newsMark(b.dataset.id,!newsRead().ids.includes(b.dataset.id)),
+ newsSave:b=>{const sv=D("newssaved",{items:[]}),id=b.dataset.id,i=sv.items.findIndex(x=>nid(x)===id);if(i>=0)sv.items.splice(i,1);else{const x=newsFind(id);if(x)sv.items.unshift(clone(x))}save("newssaved")},
  wk:b=>{sel=add(sel,+b.dataset.n);render()},
  bk:()=>doBackup(),
  restore:()=>{const f=document.getElementById("restoreF");f.value="";f.click()},
