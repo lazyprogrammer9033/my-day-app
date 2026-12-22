@@ -129,8 +129,11 @@ textarea.note{min-height:340px;resize:vertical;line-height:1.6}.ttl{font:400 26p
 .tl0{text-align:center;padding:26px 12px;border:2px dashed var(--line2);border-radius:18px}.tl0 p{margin:0 0 12px;color:var(--mute)}
 .tlw{overflow-x:auto;margin:0 -20px;padding:0 20px 6px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}.tli{position:relative}
 .tlh{position:relative;height:42px}.tlh span{position:absolute;top:0;font-size:13px;color:var(--mute)}.tlb{position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--ph))}
-.blk{position:absolute;height:55px;border-radius:15px;background:var(--t);color:var(--i);text-align:left;padding:7px 11px;overflow:hidden;touch-action:pan-x pan-y;-webkit-touch-callout:none;cursor:grab;transition:transform .15s,box-shadow .15s}.blk::after{content:"";position:absolute;right:-16px;top:-22px;width:56px;height:56px;border-radius:50%;background:#fff;opacity:.13}.blk b{display:block;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk small{font-size:12.5px;white-space:nowrap}.blk.dn{opacity:.5}.blk.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--t)}.blk.gc{cursor:pointer}.blk.lift{z-index:4;transform:translateY(-4px) scale(1.03);box-shadow:0 14px 30px rgba(20,30,100,.35);cursor:grabbing;transition:none}
+.blk{position:absolute;height:55px;border-radius:15px;background:var(--t);color:var(--i);text-align:left;padding:7px 11px;overflow:hidden;touch-action:pan-x pan-y;-webkit-touch-callout:none;cursor:grab;transition:transform .15s,box-shadow .15s}.blk::after{content:"";position:absolute;right:-16px;top:-22px;width:56px;height:56px;border-radius:50%;background:#fff;opacity:.13}.blk b{display:block;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk small{font-size:12.5px;white-space:nowrap}.blk.dn{opacity:.5}.blk.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--t)}.blk.gc{cursor:pointer}.blk,.tchip,.blk *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.dragging{cursor:grabbing}.blk.lift{z-index:6;opacity:1;transform:translateY(-4px) scale(1.03);box-shadow:0 14px 30px rgba(20,30,100,.35);cursor:grabbing;transition:none}
 .tln{position:absolute;top:20px;bottom:0;width:2px;background:#d42a5b;pointer-events:none;z-index:3}.tln b{position:absolute;top:-2px;left:0;transform:translateX(-50%);background:#d42a5b;color:#fff;font-size:12.5px;font-weight:600;line-height:1;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.tldrop{position:absolute;top:20px;bottom:0;border-left:2px dashed var(--ink);pointer-events:none;z-index:5}.tldrop b{position:absolute;top:-4px;left:0;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:13px;font-weight:600;line-height:1;padding:6px 9px;border-radius:99px;white-space:nowrap}
+.tray{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}.trl{font-size:13px;color:var(--mute)}.tchip{min-height:44px;padding:8px 15px;border-radius:14px;background:var(--track);color:var(--ink);border:1.5px dashed var(--line2);font-weight:600;font-size:14px;text-align:left;cursor:grab;touch-action:pan-x pan-y;-webkit-touch-callout:none}.tchip.lift{position:relative;z-index:30;pointer-events:none;background:var(--p0);color:#fff;border-color:transparent;box-shadow:0 14px 30px rgba(20,30,100,.35)}
+.dhint{margin:8px 0 0;font-size:13px;color:var(--mute)}.dhint .ht{display:none}@media(pointer:coarse){.dhint .ht{display:inline}.dhint .hm{display:none}}
 .busy{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px}.busy span{height:44px;border-radius:8px;background:var(--track);display:flex;align-items:end;overflow:hidden}.busy i{width:100%;border-radius:7px 7px 0 0}.busyl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
 .fdial{position:relative;width:min(230px,80%);margin:16px auto 6px}.fdial svg{width:100%;display:block}.fdial div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center}.fdial b{font:400 50px/1 var(--serif);font-variant-numeric:tabular-nums}.fdial small{color:var(--mute);font-size:13.5px}
 .up{position:relative;border-radius:14px;padding:10px 74px 10px 18px;background:color-mix(in srgb,var(--t) 11%,var(--card));margin-top:6px}.up::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:4px;border-radius:9px;background:var(--t)}.up b{display:block;font-weight:600;line-height:1.3}.up small{color:var(--mute);font-size:13px}.up span{position:absolute;right:10px;top:12px;font-size:13px;font-weight:600}
@@ -365,7 +368,7 @@ function startMcp(){window.claude.use("mcp").then(m=>{mcp=m;mcpDone=true;if(m){c
 let calKey=null,calUn=null;const calEv={},calSt={};
 function calWatch(){const my=M();if(!mcp||!my||my.cfg().gcal===false||calKey===my.sel)return;calUn&&calUn();calKey=my.sel;const k=my.sel;
  calUn=mcp.watchTool("Google Calendar","list_events",{startTime:k+"T00:00:00",endTime:addD(k,1)+"T00:00:00",orderBy:"startTime",pageSize:50},ev=>calData(k,ev),{refetchInterval:60000,cache:{staleTime:30000,gcTime:86400000}})}
-function calData(k,ev){if(ev.type==="data"){const pl=ev.result.payload||{};calEv[k]=(Array.isArray(pl.events)?pl.events:[]).filter(e=>e&&e.status!=="cancelled");calSt[k]="ok";autoTick(k)}
+function calData(k,ev){if(ev.type==="data"){const pl=ev.result.payload||{};calEv[k]=(Array.isArray(pl.events)?pl.events:[]).filter(e=>e&&e.status!=="cancelled").map(fresh);calSt[k]="ok";autoTick(k)}
  else{const c=ev.error&&ev.error.code;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest","selection_required"].includes(c))delete calEv[k];calSt[k]=c||"upstream_error"}M().softRender()}
 async function calAsk(){const k=M().sel;try{const r=await mcp.callTool("Google Calendar","list_events",{startTime:k+"T00:00:00",endTime:addD(k,1)+"T00:00:00",orderBy:"startTime",pageSize:50});calData(k,{type:"data",result:r})}catch(e){calData(k,{type:"error",error:e})}}
 const isMine=e=>String(e.description||"").includes(RTAG)||/^\s*done\s*:/i.test(e.summary||"");
@@ -387,11 +390,27 @@ function schedExtra(items,sel){const my=M(),esc=my.esc,fmtT=my.fmtT;setTimeout(c
  const sy=`<p class="gst"><i class="gdot"></i>Google Calendar synced · ${vis.length?vis.length+" event"+(vis.length>1?"s":"")+(list.length?"":" (already in your schedule)"):"no events this day"}</p>`;
  if(!list.length)return sy;
  return`<div class="lbl">From Google Calendar</div>`+list.map(e=>{const t=e.start&&e.start.dateTime?e.start.dateTime.slice(11,16):"",en=e.end&&e.end.dateTime?e.end.dateTime.slice(11,16):"";
-  return`<div class="row"><i class="gdot"></i><span class="tm">${t?esc(fmtT(t)):"All day"}</span><span class="tx">${esc(e.summary||"(no title)")}${en?`<small>until ${esc(fmtT(en))}${e.location?" · "+esc(e.location):""}</small>`:""}</span></div>`}).join("")+sy}
+  return`<div class="row"><i class="gdot"></i><span class="tm">${t?esc(fmtT(t)):"All day"}</span><span class="tx">${esc(e.summary||"(no title)")}${en?`<small>until ${esc(fmtT(en))}${e.location?" · "+esc(e.location):""}</small>`:""}</span>${t&&e.id?`<button class="chip" data-a="blk" data-src="g" data-id="g-${esc(e.id)}" aria-label="Change the time of ${esc(e.summary||"this event")}">Move</button>`:""}</div>`}).join("")+sy}
 
 /* calendar events as blocks for the timeline and the dial; all-day events have st null */
 const minOf=(s,k)=>{const t=String(s||"");return t.slice(0,10)<k?0:t.slice(0,10)>k?1440:+t.slice(11,13)*60+ +t.slice(14,16)};
-function events(k){return M().cfg().gcal===false?[]:(calEv[k]||[]).filter(e=>!isMine(e)).map(e=>({id:"g-"+(e.id||e.summary),text:e.summary||"(no title)",loc:e.location||"",st:e.start&&e.start.dateTime?minOf(e.start.dateTime,k):null,en:e.end&&e.end.dateTime?minOf(e.end.dateTime,k):1440}))}
+const guestsOf=e=>(e.attendees||[]).filter(a=>a&&!a.self&&!a.resource&&!a.organizer).length+(e.organizer&&!e.organizer.self&&(e.attendees||[]).length?1:0);
+/* why an event can't be moved from here ("" when it can) */
+const lockOf=(e,k)=>{const a=e.start&&e.start.dateTime,b=e.end&&e.end.dateTime,g=e.guestPermissions||{};if(!a||!b)return"All-day events have no time to move";if(!mcp||!e.id)return"Google Calendar isn't connected right now";
+ if(a.slice(0,10)!==k||minOf(b,k)===1440&&b.slice(11,16)!=="00:00")return"This one runs past midnight, so move it in Google Calendar";
+ if(e.organizer&&!e.organizer.self&&!e.guestsCanModify&&!g.guestsCanModify)return"Only the organizer can move this meeting";return""};
+function events(k){return M().cfg().gcal===false?[]:(calEv[k]||[]).filter(e=>!isMine(e)).map(e=>({id:"g-"+(e.id||e.summary),text:e.summary||"(no title)",loc:e.location||"",lock:lockOf(e,k),guests:guestsOf(e),rec:!!e.recurringEventId,st:e.start&&e.start.dateTime?minOf(e.start.dateTime,k):null,en:e.end&&e.end.dateTime?minOf(e.end.dateTime,k):1440}))}
+/* Moves one event to st..en (minutes of day k) in Google Calendar. Shows it at once, puts it back if Google refuses.
+   Resolves true, or a sentence saying what went wrong. A lookup can still answer with the old time for a while, so `moved` keeps the new one on top. */
+const moved={};
+function fresh(e){const m=moved[e.id];if(!m)return e;if(Date.now()>m.until){delete moved[e.id];return e}return{...e,start:{...e.start,dateTime:m.a},end:{...e.end,dateTime:m.b}}}
+async function moveEvent(gid,k,st,en){const e=(calEv[k]||[]).find(x=>"g-"+x.id===gid);if(!e||!mcp)return"Google Calendar isn't connected right now";
+ if(en==null)en=st+minOf(e.end.dateTime,k)-minOf(e.start.dateTime,k);
+ const f=m=>(m>=1440?addD(k,1):k)+"T"+pad((m/60|0)%24)+":"+pad(m%60)+":00",was=moved[e.id],set=x=>{calEv[k]=(calEv[k]||[]).map(q=>q.id===e.id?x:q)};
+ const mine=moved[e.id]={a:f(st),b:f(en),until:Date.now()+180000};set(fresh(e));
+ try{await mcp.callTool("Google Calendar","update_event",{eventId:e.id,startTime:mine.a,endTime:mine.b,notificationLevel:guestsOf(e)?"ALL":"NONE"});mine.until=Date.now()+180000;return true}
+ catch(x){if(moved[e.id]===mine){if(was)moved[e.id]=was;else delete moved[e.id];set(e)}const c=x&&x.code;
+  return c==="approval_required"||c==="not_in_manifest"?"Not moved. Allow Google Calendar to change events when Claude asks, then try again.":c==="needs_reauth"?"Not moved. Reconnect Google Calendar in claude.ai Settings → Connectors.":"Google Calendar didn't accept the move, so it's back where it was."}}
 
 /* reminders become Google Calendar events so the phone notifies.
    docs.calmap remembers which event belongs to which reminder, so both devices share it. */
@@ -444,7 +463,7 @@ let lastFocus=0;const refresh=()=>{if(!mcp||document.hidden||Date.now()-lastFocu
 const resumeFns=[];document.addEventListener("visibilitychange",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);
 setInterval(()=>{const my=M();if(my&&my.sel!==calKey)calWatch()},1500);
 
-window.MyDayExt={events,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
+window.MyDayExt={events,moveEvent,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
 window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,save:s=>save(s),onRemote:cb=>{remoteCb=cb},
  notifPerm:async()=>!!mcp,setNotifs,haptic(){},on(ev,fn){if(ev==="resume")resumeFns.push(fn)},exitApp(){},hideSplash(){},
  keepBeforeRestore:async s=>{try{localStorage.setItem(LS+"-pre",JSON.stringify(s))}catch(e){}},readBeforeRestore:async()=>{try{return JSON.parse(localStorage.getItem(LS+"-pre")||"null")}catch(e){return null}},
@@ -961,7 +980,7 @@ function items(k){const d=peek(k),mv=d.mv||{};return[...cfg().routine.filter(x=>
 function blocks(k){const d=peek(k),ev=EXT.events?EXT.events(k):[],used=new Set(),B=[],lc=x=>String(x||"").toLowerCase().replace(/\s*\(labs\)/,"");
  for(const x of items(k)){const g=ev.find(e=>e.st===tMin(x.time0||"0:0")&&lc(e.text)===lc(x.text));if(g)used.add(g.id);if(!x.time)continue;const st=tMin(x.time);let en=x.end?tMin(x.end):g?st+(g.en-g.st):st+60;if(en<=st)en=Math.min(1440,st+60);B.push({id:x.id,src:"s",text:x.text,note:x.note,st,en,col:x.col,done:!!d.sched[x.id]})}
  for(const t of[...(d.tasks||[]),...rTasks(k)])if(t.time){const st=tMin(t.time);B.push({id:t.id,src:t.rec?"r":"t",text:t.text,st,en:Math.min(1440,st+30),col:hue(t.text),done:!!t.done})}
- for(const e of ev)if(!used.has(e.id)&&e.st!==null)B.push({id:e.id,src:"g",text:e.text,note:e.loc,st:e.st,en:Math.max(e.st+15,e.en),col:"#1f8fe0",done:k<today||(k===today&&nowM()>=e.en)});
+ for(const e of ev)if(!used.has(e.id)&&e.st!==null)B.push({id:e.id,src:"g",text:e.text,note:e.loc,st:e.st,en:Math.max(e.st+15,e.en),col:"#1f8fe0",lock:e.lock,done:k<today||(k===today&&nowM()>=e.en)});
  B.sort((a,b)=>a.st-b.st||a.en-b.en);const P=Art.PAL;B.forEach((b,i)=>{if(i&&b.src!=="g"&&b.col===B[i-1].col)b.col=P[(P.indexOf(b.col)+1)%6]});return B}
 
 /* ---------- toast, with undo for anything that removes data ---------- */
@@ -1051,20 +1070,20 @@ function habRow(x,d){const v=hVal(x,d),need=hNeed(x),ok=v>=need,sk=!ok&&hSkip(x,
  return`<div class="row${ok?" done":""}"><button class="ck${ok?" on":""}" data-a="tH" data-id="${esc(x.id)}" aria-label="${need>1?"Add one":"Tick"}">${ok?"✓":need>1?v:""}</button><span class="tx">${esc(x.name)}${need>1?`<span class="cnt">${Array.from({length:need},(_,i)=>`<i class="${i<v?"on":""}"></i>`).join("")}</span>`:""}<small>${need>1?v+" of "+need+" today"+(x.every?" · every "+x.every+" h"+(()=>{if(sel!==today)return"";const nw=new Date(),due=Math.min(need,Math.max(0,Math.floor((nw.getHours()+nw.getMinutes()/60-7)/x.every)));return v<due?" · "+(due-v)+" behind":v<need?" · on track":""})():""):""}${(()=>{const st=hStats(x);return st.cur?(need>1?" · ":"")+st.cur+"-"+st.unit+" streak":st.n<7?st.wkc+"/"+st.n+" this week":need>1?"":"Start a streak today"})()}${x.rem?" · reminds at "+esc(fmtT(x.rem)):""}</small>${need>1?"":habitDots(x)}</span>${need>1&&v>0?`<button class="dots" data-a="hMinus" data-id="${esc(x.id)}" aria-label="Undo one">−</button>`:""}${dots("edH",`data-id="${esc(x.id)}"`)}</div>`}
 const DAYH=()=>window.innerWidth<700?98:112;let tlX=null,fSel="",fMin=25;
 const inkOn=c=>c==="#f0a91c"?"#241a02":"#fff";
-function timeline(B,k){if(!B.length)return`<div class="tl0"><p>An open day. Add a block and it appears here.</p><button class="go" data-a="addR">+ Add a block</button></div>`;
- const h0=Math.min(7,Math.floor(B[0].st/60)),h1=Math.min(24,Math.max(22,...B.map(b=>Math.ceil(b.en/60)))),P=DAYH(),lanes=[],nm=nowM();let bl="";
+function timeline(B,k,tray=[]){if(!B.length&&!tray.length)return`<div class="tl0"><p>An open day. Add a block and it appears here.</p><button class="go" data-a="addR">+ Add a block</button></div>`;
+ const h0=B.length?Math.min(7,Math.floor(B[0].st/60)):7,h1=Math.min(24,Math.max(22,...B.map(b=>Math.ceil(b.en/60)))),P=DAYH(),lanes=[],nm=nowM();let bl="";
  for(const b of B){const x=(b.st-h0*60)/60*P,w=Math.max(66,(b.en-b.st)/60*P-4),end=x+w+4;let l=lanes.findIndex(e=>e<=x+.5);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=end;const on=k===today&&nm>=b.st&&nm<b.en&&!b.done;
-  bl+=`<button class="blk${b.done?" dn":""}${on?" on":""}${b.src==="g"?" gc":""}" data-a="blk" data-src="${b.src}" data-id="${esc(b.id)}" data-st="${b.st}" data-en="${b.en}" style="left:${x}px;width:${w}px;top:${l*62}px;--t:${b.col};--i:${inkOn(b.col)}" aria-label="${esc(b.text)}, ${fmtT(mT(b.st))} to ${fmtT(mT(b.en%1440))}"><b>${esc(b.text)}</b><small>${fmtT(mT(b.st))}${on?" · now":""}</small></button>`}
+  bl+=`<button class="blk${b.done?" dn":""}${on?" on":""}${b.lock?" gc":""}" data-a="blk" data-src="${b.src}" data-id="${esc(b.id)}" data-st="${b.st}" data-en="${b.en}"${b.lock?` data-lock="${esc(b.lock)}"`:""} style="left:${x}px;width:${w}px;top:${l*62}px;--t:${b.col};--i:${inkOn(b.col)}" aria-label="${esc(b.text)}, ${fmtT(mT(b.st))} to ${fmtT(mT(b.en%1440))}"><b>${esc(b.text)}</b><small>${fmtT(mT(b.st))}${on?" · now":""}</small></button>`}
  const H=Math.max(1,lanes.length)*62+6;
- return`<div class="tlw" data-sx="tl" data-h0="${h0}" tabindex="0" aria-label="Your day on a timeline"><div class="tli" style="width:${(h1-h0)*P+8}px"><div class="tlh">${Array.from({length:h1-h0},(_,i)=>`<span style="left:${i*P}px">${(h0+i)%12||12}${h0+i<12?"am":"pm"}</span>`).join("")}</div><div class="tlb" style="height:${H}px;--ph:${P}px">${bl}</div>${k===today&&nm>=h0*60&&nm<=h1*60?`<div class="tln" style="left:${(nm-h0*60)/60*P}px"><b>${fmtT(mT(nm))}</b></div>`:""}</div></div>`}
+ return`<div class="tlw" data-sx="tl" data-h0="${h0}" tabindex="0" aria-label="Your day on a timeline"><div class="tli" style="width:${(h1-h0)*P+8}px"><div class="tlh">${Array.from({length:h1-h0},(_,i)=>`<span style="left:${i*P}px">${(h0+i)%12||12}${h0+i<12?"am":"pm"}</span>`).join("")}</div><div class="tlb" style="height:${H}px;--ph:${P}px">${bl}</div>${k===today&&nm>=h0*60&&nm<=h1*60?`<div class="tln" style="left:${(nm-h0*60)/60*P}px"><b>${fmtT(mT(nm))}</b></div>`:""}</div></div>${tray.length?`<div class="tray"><span class="trl">No time yet</span>${tray.map(t=>`<button class="tchip" data-a="blk" data-src="t" data-id="${esc(t.id)}">${esc(Art.cut(t.text,34))}</button>`).join("")}</div>`:""}<p class="dhint"><span class="ht">Press and hold, then slide to a new time.</span><span class="hm">Drag to a new time.</span> Tap to open.${tray.length?" Drop a task on the timeline to give it a time.":""}</p>`}
 function busyBars(B){let u=0;const cells=Array.from({length:18},(_,i)=>{const a=(i+6)*60,b=a+60;let m=0,c="",mx=0;for(const x of B){const o=Math.min(b,x.en)-Math.max(a,x.st);if(o>0){m+=o;if(o>mx){mx=o;c=x.col}}}m=Math.min(60,m);if(i<16)u+=m;return`<span title="${fmtT(mT(a))}: ${m} min planned"><i style="height:${m/.6}%;background:${c}"></i></span>`}).join("");
  return{html:`<p class="cap2">Busy hours</p><div class="busy">${cells}</div><div class="busyl"><span>6am</span><span>noon</span><span>6pm</span><span>midnight</span></div>`,free:Math.max(0,960-u)}}
 function habitDots(h){return`<span class="wdots">${Array.from({length:7},(_,i)=>{const k=add(mon(sel),i);return`<i class="${hDone(h,k)?"on":""}${k===sel?" td":""}">${WD[i][0]}</i>`}).join("")}</span>`}
 function vToday(){const c=cfg(),d=peek(sel),isT=sel===today,its=items(sel),B=blocks(sel),nm=nowM(),nn=nowNext(its,d),sd=its.filter(x=>d.sched[x.id]).length,bz=busyBars(B),pl=B.reduce((s,b)=>s+b.en-b.st,0),dn=B.reduce((s,b)=>s+(b.done?b.en-b.st:0),0),cur=isT&&B.find(b=>!b.done&&nm>=b.st&&nm<b.en);
  let h=paused(sel)?`<div class="msg">Habits are paused${c.pause.until?" until "+esc(dname(c.pause.until,{weekday:"short",month:"short",day:"numeric"})):""}. Streaks are safe. <button class="chip" data-a="resume">Resume now</button></div>`:"";
  for(const[ic,t]of PL.parts.upcoming(sel))h+=`<div class="msg nice">${I(ic)} ${esc(t)}${isT?" is today":""}</div>`;
- h+=PL.parts.cards()+newsBrief()+`<div class="tgrid"><div class="tmain"><div class="card">${head("cal","var(--p0)",isT?"Your day":esc(dname(sel,{weekday:"long"})),B.length?`${B.length} block${B.length===1?"":"s"} · ${hmS(pl)} planned${cur?" · now: <b>"+esc(Art.cut(cur.text,26))+"</b>":""}`:"Nothing on the clock yet",`<span class="tag hidep">Drag to move · tap to open</span><button class="plus" data-a="addR" aria-label="Add to schedule">+</button>`)}
- ${timeline(B,sel)}${B.length?bz.html+`<div class="tls four"><div class="tl" style="--t:var(--p0)"><small>Planned</small><b>${hmS(pl)}</b></div><div class="tl" style="--t:var(--p5)"><small>Free time</small><b>${hmS(bz.free)}</b></div><div class="tl" style="--t:var(--p1)"><small>Done so far</small><b>${hmS(dn)}</b></div><div class="tl" style="--t:var(--p2)"><small>Left</small><b>${(q=>q+(q===1?" block":" blocks"))(B.filter(b=>!b.done&&(!isT||b.en>nm)).length)}</b></div></div>`:""}
+ h+=PL.parts.cards()+newsBrief()+`<div class="tgrid"><div class="tmain"><div class="card">${head("cal","var(--p0)",isT?"Your day":esc(dname(sel,{weekday:"long"})),B.length?`${B.length} block${B.length===1?"":"s"} · ${hmS(pl)} planned${cur?" · now: <b>"+esc(Art.cut(cur.text,26))+"</b>":""}`:"Nothing on the clock yet",`<button class="plus" data-a="addR" aria-label="Add to schedule">+</button>`)}
+ ${timeline(B,sel,(d.tasks||[]).filter(t=>!t.time&&!t.done))}${B.length?bz.html+`<div class="tls four"><div class="tl" style="--t:var(--p0)"><small>Planned</small><b>${hmS(pl)}</b></div><div class="tl" style="--t:var(--p5)"><small>Free time</small><b>${hmS(bz.free)}</b></div><div class="tl" style="--t:var(--p1)"><small>Done so far</small><b>${hmS(dn)}</b></div><div class="tl" style="--t:var(--p2)"><small>Left</small><b>${(q=>q+(q===1?" block":" blocks"))(B.filter(b=>!b.done&&(!isT||b.en>nm)).length)}</b></div></div>`:""}
  <p class="cap2">Schedule <b>${sd}/${its.length}</b></p>`;
  h+=its.length?its.map(x=>{const isNow=nn.now&&nn.now.id===x.id;return`<div class="row${d.sched[x.id]?" done":""}${isNow?" nowrow":""}"><button class="ck${d.sched[x.id]?" on":""}" data-a="tS" data-id="${esc(x.id)}" aria-label="Tick ${esc(x.text)}">${d.sched[x.id]?"✓":""}</button><span class="tm">${esc(fmtT(x.time))}</span><span class="tx">${isNow?`<span class="nowl"><span class="now">Now · ${mins(nn.now.left)} left</span><button class="fchip" data-a="focus" data-t="s" data-id="${esc(x.id)}">${ICON.timer} Focus</button></span>`:nn.next&&nn.next.id===x.id?`<span class="now nx">Next · in ${mins(nn.next.in)}</span>`:""}${esc(x.text)}${x.note||x.mvd?`<small>${esc(x.note||"")}${x.mvd?(x.note?" · ":"")+"moved for this day":""}</small>`:""}</span>${dots("edR",`data-id="${esc(x.id)}"`)}</div>`}).join(""):`<p class="empty">Nothing scheduled. Add with +.</p>`;
  if(EXT.schedExtra)h+=EXT.schedExtra(its.map(x=>({...x,time:x.time0})),sel);
@@ -1375,20 +1394,54 @@ function allRows(){const o=[];for(const k of Object.keys(docs).filter(x=>/^d-\d{
  return[...o,...PL.parts.searchRows().map(r=>[r[0],r[1],r[2],"tab:"+r[3],r[4]]),...((docs.ainews||{}).items||[]).map(x=>["news",x.title,"News, "+(x.co||""),"tab:news",""]),...tabsNow().map(t=>[t[2],t[1],"Section","tab:"+t[0],""])]}
 function findHits(q){q=q.trim().toLowerCase();const el=document.getElementById("hits");hits=q?allRows().filter(r=>String(r[1]).toLowerCase().includes(q)).slice(0,30):[];el.innerHTML=hits.map((r,i)=>`<button class="hit" data-a="hit" data-i="${i}">${I(r[0])}<span class="tx">${esc(Art.cut(r[1],70))}<small>${esc(r[2])}</small></span></button>`).join("")||`<p class="empty">${q?"Nothing found for that.":"Tasks, notes, goals, books, bills, anything you have saved."}</p>`}
 
-/* ---------- drag a block to a new time ---------- */
+/* ---------- drag a block to a new time ----------
+   Mouse: press and move. Touch: press and hold, then move, so a quick swipe still scrolls the timeline.
+   Touch uses touch events on purpose: iOS cancels pointer events as soon as it thinks a scroll may start.
+   Tasks without a time wait in the tray under the timeline and get a time when dropped on it. */
 let bd=null,bdClick=0;
-const bdMove=e=>{if(bd&&bd.on)e.preventDefault()};
-document.addEventListener("touchmove",bdMove,{passive:false});
-function bdLift(){if(!bd)return;bd.on=true;bd.el.classList.add("lift");N.haptic()}
-document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".blk");if(!el||!ready||e.button||el.dataset.src==="g")return;bd={el,x:e.clientX,y:e.clientY,st:+el.dataset.st,len:+el.dataset.en-+el.dataset.st,l0:parseFloat(el.style.left),on:false,touch:e.pointerType!=="mouse",to:+el.dataset.st,sl:el.closest(".tlw").scrollLeft};if(bd.touch)bd.t=setTimeout(bdLift,260)});
-document.addEventListener("pointermove",e=>{if(!bd)return;const dx=e.clientX-bd.x;if(!bd.on){if(bd.touch){if(Math.abs(dx)>8||Math.abs(e.clientY-bd.y)>8){clearTimeout(bd.t);bd=null}return}if(Math.abs(dx)<5)return;bdLift()}
- const w=bd.el.closest(".tlw"),r=w.getBoundingClientRect(),P=DAYH();if(e.clientX>r.right-30)w.scrollLeft+=8;else if(e.clientX<r.left+30)w.scrollLeft-=8;
- let m=bd.st+Math.round((dx+w.scrollLeft-bd.sl)/P*4)*15;const h0=+w.dataset.h0*60;m=Math.max(h0,Math.min(1440-Math.max(15,bd.len),m));bd.to=m;bd.el.style.left=(m-h0)/60*P+"px";bd.el.querySelector("small").textContent=fmtT(mT(m))});
-function bdEnd(cancel){if(!bd)return;clearTimeout(bd.t);const b=bd;bd=null;if(!b.on)return;b.el.classList.remove("lift");bdClick=Date.now();if(cancel||b.to===b.st){render();return}
- const id=b.el.dataset.id,src=b.el.dataset.src,t=mT(b.to),en=mT(Math.min(1439,b.to+b.len));undoable("Moved to "+fmtT(t),()=>{const d=day(sel);if(src==="s"){const x=byId(d.extra,id);if(x){if(x.end)x.end=en;x.time=t;save("d-"+sel)}else{const r=byId(cfg().routine,id);d.mv=d.mv||{};if(r&&r.time===t)delete d.mv[id];else d.mv[id]={time:t,...(r&&r.end?{end:en}:{})};save("d-"+sel)}}
+const HOLD=240,DRAG=".blk,.tchip";
+const bdFind=t=>{const el=t&&t.closest&&t.closest(DRAG);return el&&ready?el:null};
+function bdStart(el,x,y,touch){const w=document.querySelector(".tlw");if(!w)return;
+ const tray=el.classList.contains("tchip"),st=tray?null:+el.dataset.st;
+ bd={el,w,tray,touch,x,y,cx:x,cy:y,st,to:st,len:tray?30:+el.dataset.en-st,sl:w.scrollLeft,on:false};
+ if(touch)bd.t=setTimeout(bdLift,HOLD)}
+function bdLift(){if(!bd)return;const why=bd.el.dataset.lock;if(why){toast(why);bdClick=Date.now();bdDrop();return}
+ bd.on=true;bd.sl=bd.w.scrollLeft;bd.el.classList.add("lift");document.body.classList.add("dragging");N.haptic();if(!N.isNative&&bd.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+ const g=document.createElement("div");g.className="tldrop";g.hidden=true;g.innerHTML="<b></b>";bd.w.querySelector(".tli").appendChild(g);bd.g=g;
+ bd.iv=setInterval(bdEdge,24);bdPaint()}
+/* hold near either end of the timeline to keep scrolling through the day */
+function bdEdge(){if(!bd||!bd.on)return;const r=bd.w.getBoundingClientRect(),z=44;if(bd.tray&&!bdOver(r))return;if(!bd.tray&&Math.abs(bd.cx-bd.x)<6)return;
+ const v=bd.cx>r.right-z?Math.min(14,(bd.cx-r.right+z)/3):bd.cx<r.left+z?-Math.min(14,(r.left+z-bd.cx)/3):0;if(!v)return;const o=bd.w.scrollLeft;bd.w.scrollLeft+=v;if(bd.w.scrollLeft!==o)bdPaint()}
+const bdOver=r=>bd.cy>r.top-12&&bd.cy<r.bottom+6;
+function bdPaint(){const{w,el,g}=bd,P=DAYH(),h0=+w.dataset.h0*60,lim=1440-Math.max(15,bd.len);let m;
+ if(bd.tray){el.style.transform=`translate(${bd.cx-bd.x}px,${bd.cy-bd.y}px) scale(1.04)`;const r=w.getBoundingClientRect();
+  if(!bdOver(r)){bd.to=null;g.hidden=true;return}m=h0+Math.round((bd.cx-w.querySelector(".tli").getBoundingClientRect().left)/P*4)*15}
+ else m=bd.st+Math.round((bd.cx-bd.x+w.scrollLeft-bd.sl)/P*4)*15;
+ m=Math.max(h0,Math.min(lim,m));bd.to=m;const l=(m-h0)/60*P;g.hidden=false;g.style.left=l+"px";g.firstChild.textContent=fmtT(mT(m));
+ if(!bd.tray){el.style.left=l+"px";el.querySelector("small").textContent=fmtT(mT(m))}}
+function bdMove(x,y){if(!bd)return;bd.cx=x;bd.cy=y;if(bd.on){bdPaint();return}
+ const far=Math.hypot(x-bd.x,y-bd.y);if(bd.touch){if(far>10)bdDrop()}else if(far>5)bdLift()}
+function bdDrop(){const b=bd;if(!b)return null;clearTimeout(b.t);clearInterval(b.iv);bd=null;if(b.on){b.el.classList.remove("lift");b.el.style.transform="";b.g.remove();document.body.classList.remove("dragging");bdClick=Date.now()}return b}
+function bdEnd(cancel){const b=bdDrop();if(!b||!b.on)return;if(cancel||b.to===null||b.to===b.st){render();return}moveTo(b.el.dataset.src,b.el.dataset.id,b.to,b.len)}
+function moveTo(src,id,to,len){const t=mT(to),en=mT(Math.min(1439,to+len));if(src==="g"){moveCal(id,to);return}
+ undoable("Moved to "+fmtT(t),()=>{const d=day(sel);if(src==="s"){const x=byId(d.extra||[],id);if(x){if(x.end)x.end=en;x.time=t;save("d-"+sel)}else{const r=byId(cfg().routine,id);d.mv=d.mv||{};if(r&&r.time===t)delete d.mv[id];else d.mv[id]={time:t,...(r&&r.end?{end:en}:{})};save("d-"+sel)}}
   else if(src==="t"){const x=byId(d.tasks,id);if(x)x.time=t;save("d-"+sel)}else{const r=byId(cfg().rtasks||[],id);if(r)r.time=t;save("config")}})}
-document.addEventListener("pointerup",()=>bdEnd());document.addEventListener("pointercancel",()=>bdEnd(true));
-document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".blk"))e.preventDefault()});
+/* a Google Calendar event moves in Google Calendar itself; ask first when other people are invited */
+function moveCal(id,st,en){const k=sel,x=EXT.events(k).find(e=>e.id===id);if(!x||x.lock){render();if(x)toast(x.lock);return}
+ const at=fmtT(mT(st)),go=async()=>{const p=EXT.moveEvent(id,k,st,en);render();toast("Moving to "+at+"…");const r=await p;render();
+  if(r===true)toast("Moved to "+at+" in Google Calendar"+(x.rec?", this day only":""),async()=>{const q=EXT.moveEvent(id,k,x.st,x.en);render();const u=await q;render();toast(u===true?"Put back":u)});else toast(r)};
+ if(x.guests)form({title:"Move this meeting to "+at+"?",text:`${x.guests} other ${x.guests===1?"person is":"people are"} invited. Google Calendar will email them the new time.`,fields:[],okLabel:"Move and tell them",cancel:render,ok:go});else go()}
+function editCal(id){const x=EXT.events(sel).find(e=>e.id===id);if(!x)return;if(x.lock||x.st===null){toast(x.text+(x.st===null?" · all day":" · "+fmtT(mT(x.st))+" to "+fmtT(mT(x.en%1440)))+(x.loc?" · "+x.loc:"")+(x.lock?" · "+x.lock:""));return}
+ form({title:x.text,text:"From Google Calendar"+(x.loc?" · "+x.loc:"")+". A new time is saved there too"+(x.rec?", for this day only.":"."),fields:[{k:"a",l:"Starts",t:"time",v:mT(x.st),req:1},{k:"b",l:"Ends",t:"time",v:mT(x.en%1440),req:1}],
+  ok:v=>{const a=tMin(v.a);let b=tMin(v.b);if(b===0)b=1440;if(a===x.st&&b===x.en)return;if(b<=a){if(b!==x.en){toast("The end has to be after the start");return}b=a+x.en-x.st}if(b>1440){toast("That would run past midnight");return}moveCal(id,a,b)}})}
+document.addEventListener("touchstart",e=>{if(bd){bdEnd(true);return}if(e.touches.length>1)return;const el=bdFind(e.target);if(el)bdStart(el,e.touches[0].clientX,e.touches[0].clientY,true)},{passive:true});
+document.addEventListener("touchmove",e=>{if(!bd||!bd.touch)return;const t=e.touches[0];if(bd.on&&e.cancelable)e.preventDefault();bdMove(t.clientX,t.clientY)},{passive:false});
+document.addEventListener("touchend",e=>{if(!bd||!bd.touch)return;if(bd.on&&e.cancelable)e.preventDefault();bdEnd()},{passive:false});
+document.addEventListener("touchcancel",()=>{if(bd&&bd.touch)bdEnd(true)});
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button)return;const el=bdFind(e.target);if(el)bdStart(el,e.clientX,e.clientY,false)});
+document.addEventListener("pointermove",e=>{if(bd&&!bd.touch)bdMove(e.clientX,e.clientY)});
+document.addEventListener("pointerup",()=>{if(bd&&!bd.touch)bdEnd()});document.addEventListener("pointercancel",()=>{if(bd&&!bd.touch)bdEnd(true)});
+for(const t of["contextmenu","dragstart","selectstart"])document.addEventListener(t,e=>{const n=e.target.nodeType===3?e.target.parentElement:e.target;if(bd&&bd.on||n&&n.closest&&n.closest(DRAG))e.preventDefault()});
 
 /* ---------- actions ---------- */
 const A={...PL.actions,
@@ -1403,7 +1456,7 @@ const A={...PL.actions,
  dark:()=>{const c=cfg(),dk=matchMedia("(prefers-color-scheme:dark)").matches,cur=document.documentElement.dataset.theme||(dk?"dark":"light");c.theme={...(c.theme||{}),mode:cur==="dark"?"light":"dark"};applyTheme();save("config")},
  sky:b=>{skySel=skySel===b.dataset.v||b.dataset.v===Art.skyFor(new Date().getHours())?"":b.dataset.v;render()},
  jday:b=>{sel=add(sel,+b.dataset.n);if(sel>today)sel=today;render()},
- blk:b=>{if(Date.now()-bdClick<400)return;const id=b.dataset.id,s=b.dataset.src;if(s==="s")A.edR({dataset:{id}});else if(s==="t")A.edK({dataset:{k:sel,id}});else if(s==="r")A.edRT({dataset:{k:sel,id}});else{const x=blocks(sel).find(q=>q.id===id);if(x)toast(x.text+" · "+fmtT(mT(x.st))+" to "+fmtT(mT(x.en%1440))+(x.note?" · "+x.note:"")+" · from Google Calendar")}},
+ blk:b=>{if(Date.now()-bdClick<400)return;const id=b.dataset.id,s=b.dataset.src;if(s==="s")A.edR({dataset:{id}});else if(s==="t")A.edK({dataset:{k:sel,id}});else if(s==="r")A.edRT({dataset:{k:sel,id}});else editCal(id)},
  star:b=>{const d=day(sel),x=byId(d.tasks,b.dataset.id);if(!x)return;if(!x.top&&d.tasks.filter(t=>t.top&&!t.done).length>=3){toast("Three is the limit. Finish or unstar one first.");return}if(x.top)delete x.top;else x.top=1;save("d-"+sel)},
  ntX:b=>undoable("Note removed",()=>{rm(day(sel).nt||[],b.dataset.id);save("d-"+sel)}),
  fMin:b=>{fMin=+b.dataset.v;render()},

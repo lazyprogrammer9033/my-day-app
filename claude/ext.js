@@ -57,7 +57,7 @@ function startMcp(){window.claude.use("mcp").then(m=>{mcp=m;mcpDone=true;if(m){c
 let calKey=null,calUn=null;const calEv={},calSt={};
 function calWatch(){const my=M();if(!mcp||!my||my.cfg().gcal===false||calKey===my.sel)return;calUn&&calUn();calKey=my.sel;const k=my.sel;
  calUn=mcp.watchTool("Google Calendar","list_events",{startTime:k+"T00:00:00",endTime:addD(k,1)+"T00:00:00",orderBy:"startTime",pageSize:50},ev=>calData(k,ev),{refetchInterval:60000,cache:{staleTime:30000,gcTime:86400000}})}
-function calData(k,ev){if(ev.type==="data"){const pl=ev.result.payload||{};calEv[k]=(Array.isArray(pl.events)?pl.events:[]).filter(e=>e&&e.status!=="cancelled");calSt[k]="ok";autoTick(k)}
+function calData(k,ev){if(ev.type==="data"){const pl=ev.result.payload||{};calEv[k]=(Array.isArray(pl.events)?pl.events:[]).filter(e=>e&&e.status!=="cancelled").map(fresh);calSt[k]="ok";autoTick(k)}
  else{const c=ev.error&&ev.error.code;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest","selection_required"].includes(c))delete calEv[k];calSt[k]=c||"upstream_error"}M().softRender()}
 async function calAsk(){const k=M().sel;try{const r=await mcp.callTool("Google Calendar","list_events",{startTime:k+"T00:00:00",endTime:addD(k,1)+"T00:00:00",orderBy:"startTime",pageSize:50});calData(k,{type:"data",result:r})}catch(e){calData(k,{type:"error",error:e})}}
 const isMine=e=>String(e.description||"").includes(RTAG)||/^\s*done\s*:/i.test(e.summary||"");
@@ -79,11 +79,27 @@ function schedExtra(items,sel){const my=M(),esc=my.esc,fmtT=my.fmtT;setTimeout(c
  const sy=`<p class="gst"><i class="gdot"></i>Google Calendar synced · ${vis.length?vis.length+" event"+(vis.length>1?"s":"")+(list.length?"":" (already in your schedule)"):"no events this day"}</p>`;
  if(!list.length)return sy;
  return`<div class="lbl">From Google Calendar</div>`+list.map(e=>{const t=e.start&&e.start.dateTime?e.start.dateTime.slice(11,16):"",en=e.end&&e.end.dateTime?e.end.dateTime.slice(11,16):"";
-  return`<div class="row"><i class="gdot"></i><span class="tm">${t?esc(fmtT(t)):"All day"}</span><span class="tx">${esc(e.summary||"(no title)")}${en?`<small>until ${esc(fmtT(en))}${e.location?" · "+esc(e.location):""}</small>`:""}</span></div>`}).join("")+sy}
+  return`<div class="row"><i class="gdot"></i><span class="tm">${t?esc(fmtT(t)):"All day"}</span><span class="tx">${esc(e.summary||"(no title)")}${en?`<small>until ${esc(fmtT(en))}${e.location?" · "+esc(e.location):""}</small>`:""}</span>${t&&e.id?`<button class="chip" data-a="blk" data-src="g" data-id="g-${esc(e.id)}" aria-label="Change the time of ${esc(e.summary||"this event")}">Move</button>`:""}</div>`}).join("")+sy}
 
 /* calendar events as blocks for the timeline and the dial; all-day events have st null */
 const minOf=(s,k)=>{const t=String(s||"");return t.slice(0,10)<k?0:t.slice(0,10)>k?1440:+t.slice(11,13)*60+ +t.slice(14,16)};
-function events(k){return M().cfg().gcal===false?[]:(calEv[k]||[]).filter(e=>!isMine(e)).map(e=>({id:"g-"+(e.id||e.summary),text:e.summary||"(no title)",loc:e.location||"",st:e.start&&e.start.dateTime?minOf(e.start.dateTime,k):null,en:e.end&&e.end.dateTime?minOf(e.end.dateTime,k):1440}))}
+const guestsOf=e=>(e.attendees||[]).filter(a=>a&&!a.self&&!a.resource&&!a.organizer).length+(e.organizer&&!e.organizer.self&&(e.attendees||[]).length?1:0);
+/* why an event can't be moved from here ("" when it can) */
+const lockOf=(e,k)=>{const a=e.start&&e.start.dateTime,b=e.end&&e.end.dateTime,g=e.guestPermissions||{};if(!a||!b)return"All-day events have no time to move";if(!mcp||!e.id)return"Google Calendar isn't connected right now";
+ if(a.slice(0,10)!==k||minOf(b,k)===1440&&b.slice(11,16)!=="00:00")return"This one runs past midnight, so move it in Google Calendar";
+ if(e.organizer&&!e.organizer.self&&!e.guestsCanModify&&!g.guestsCanModify)return"Only the organizer can move this meeting";return""};
+function events(k){return M().cfg().gcal===false?[]:(calEv[k]||[]).filter(e=>!isMine(e)).map(e=>({id:"g-"+(e.id||e.summary),text:e.summary||"(no title)",loc:e.location||"",lock:lockOf(e,k),guests:guestsOf(e),rec:!!e.recurringEventId,st:e.start&&e.start.dateTime?minOf(e.start.dateTime,k):null,en:e.end&&e.end.dateTime?minOf(e.end.dateTime,k):1440}))}
+/* Moves one event to st..en (minutes of day k) in Google Calendar. Shows it at once, puts it back if Google refuses.
+   Resolves true, or a sentence saying what went wrong. A lookup can still answer with the old time for a while, so `moved` keeps the new one on top. */
+const moved={};
+function fresh(e){const m=moved[e.id];if(!m)return e;if(Date.now()>m.until){delete moved[e.id];return e}return{...e,start:{...e.start,dateTime:m.a},end:{...e.end,dateTime:m.b}}}
+async function moveEvent(gid,k,st,en){const e=(calEv[k]||[]).find(x=>"g-"+x.id===gid);if(!e||!mcp)return"Google Calendar isn't connected right now";
+ if(en==null)en=st+minOf(e.end.dateTime,k)-minOf(e.start.dateTime,k);
+ const f=m=>(m>=1440?addD(k,1):k)+"T"+pad((m/60|0)%24)+":"+pad(m%60)+":00",was=moved[e.id],set=x=>{calEv[k]=(calEv[k]||[]).map(q=>q.id===e.id?x:q)};
+ const mine=moved[e.id]={a:f(st),b:f(en),until:Date.now()+180000};set(fresh(e));
+ try{await mcp.callTool("Google Calendar","update_event",{eventId:e.id,startTime:mine.a,endTime:mine.b,notificationLevel:guestsOf(e)?"ALL":"NONE"});mine.until=Date.now()+180000;return true}
+ catch(x){if(moved[e.id]===mine){if(was)moved[e.id]=was;else delete moved[e.id];set(e)}const c=x&&x.code;
+  return c==="approval_required"||c==="not_in_manifest"?"Not moved. Allow Google Calendar to change events when Claude asks, then try again.":c==="needs_reauth"?"Not moved. Reconnect Google Calendar in claude.ai Settings → Connectors.":"Google Calendar didn't accept the move, so it's back where it was."}}
 
 /* reminders become Google Calendar events so the phone notifies.
    docs.calmap remembers which event belongs to which reminder, so both devices share it. */
@@ -136,7 +152,7 @@ let lastFocus=0;const refresh=()=>{if(!mcp||document.hidden||Date.now()-lastFocu
 const resumeFns=[];document.addEventListener("visibilitychange",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);
 setInterval(()=>{const my=M();if(my&&my.sel!==calKey)calWatch()},1500);
 
-window.MyDayExt={events,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
+window.MyDayExt={events,moveEvent,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
 window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,save:s=>save(s),onRemote:cb=>{remoteCb=cb},
  notifPerm:async()=>!!mcp,setNotifs,haptic(){},on(ev,fn){if(ev==="resume")resumeFns.push(fn)},exitApp(){},hideSplash(){},
  keepBeforeRestore:async s=>{try{localStorage.setItem(LS+"-pre",JSON.stringify(s))}catch(e){}},readBeforeRestore:async()=>{try{return JSON.parse(localStorage.getItem(LS+"-pre")||"null")}catch(e){return null}},
