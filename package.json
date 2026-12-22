@@ -1,6 +1,6 @@
 {
   "name": "my-day-tracker",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "build:native": "esbuild src/native.js --bundle --format=iife --minify --outfile=www/native.js",
@@ -17,8 +17,8 @@
     "@capacitor/share": "^9.0.2",
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
-    "@fontsource/plus-jakarta-sans": "^5.3.1",
-    "@fontsource/urbanist": "^5.3.1"
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
