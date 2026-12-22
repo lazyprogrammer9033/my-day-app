@@ -28,7 +28,7 @@ async function load(){
  const id=user&&await user.id().catch(()=>null);
  if(!db||!id){mode="local";ready=true;dot();return{data:local}}
  coll=db.collection("data/users/"+id);mode="db";dot();
- startMcp();
+ startMcp();window.claude.use("assets").then(a=>{assets=a;a&&M()&&M().softRender()}).catch(()=>{});
  return await new Promise(res=>{let first=true;const server={};
   coll.onSnapshot(s=>{
    if(first){for(const c of s.docChanges())if(c.type!=="removed")server[c.doc.id]=clone(c.doc.data());
@@ -137,7 +137,7 @@ function drawerBackup(){const my=M(),c=my.cfg(),esc=my.esc;
  if(!mcp)return`<p class="hint">Daily backups to Google Drive run when you open the tracker from claude.ai.</p><div class="btns"><button class="chip" data-a="restore">Restore from a backup file</button></div>`;
  const at=c.lastBackupStamp||c.lastBackupAt;
  const t=bkSt==="saving"?"Saving a backup to Google Drive…":bkSt==="ask"?"Allow Google Drive to keep daily backups.":bkSt==="reauth"?"Reconnect Google Drive in claude.ai Settings → Connectors.":bkSt==="nocon"?"Connect Google Drive in claude.ai Settings → Connectors.":bkSt==="fail"?"The backup didn't go through. Try again.":at?"Latest backup in Google Drive: "+String(at).replace("T"," ").replace(/ (\d\d)-(\d\d)$/," at $1:$2").slice(0,19):"Backs up to Google Drive once a day.";
- return`<p class="hint">Syncs between your laptop and phone, and backs up to Google Drive once a day.</p><p class="hint">${esc(t)}</p><div class="btns"><button class="go" data-a="driveBk"${bkBusy?" disabled":""}>${bkSt==="ask"?"Allow":"Back up now"}</button><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="${DRIVE_URL}" target="_blank" rel="noopener">Open folder</a><button class="chip" data-a="restore">Restore from a file</button></div>`}
+ return`<p class="hint">Syncs between your laptop and phone, and backs up to Google Drive once a day. Photos in notes sync too, but aren't in the Drive backup.</p><p class="hint">${esc(t)}</p><div class="btns"><button class="go" data-a="driveBk"${bkBusy?" disabled":""}>${bkSt==="ask"?"Allow":"Back up now"}</button><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="${DRIVE_URL}" target="_blank" rel="noopener">Open folder</a><button class="chip" data-a="restore">Restore from a file</button></div>`}
 function drawerExtra(){return`<div class="ds"><div class="dl">Set up on iPhone</div>
 <details class="gd"><summary>Put the tracker on your home screen</summary><p>Open the tracker link in Safari, tap Share, then Add to Home Screen.</p></details>
 <details class="gd"><summary>Get notifications</summary><p>Install the Google Calendar app and allow its notifications. Reminders from the tracker arrive there.</p></details>
@@ -153,7 +153,13 @@ const resumeFns=[];document.addEventListener("visibilitychange",refresh);window.
 setInterval(()=>{const my=M();if(my&&my.sel!==calKey)calWatch()},1500);
 
 window.MyDayExt={events,moveEvent,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
-window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,save:s=>save(s),onRemote:cb=>{remoteCb=cb},
+/* photos in notes are stored with this artifact; notes keep the id */
+let assets=null;
+const photo={get ok(){return!!assets&&mode==="db"},src:id=>"/_blob/"+id,
+ add:async b=>{try{return(await assets.upload(b)).id}catch(e){if(!e||e.code!=="store_unavailable")throw e;await new Promise(r=>setTimeout(r,1200));return(await assets.upload(b)).id}},
+ del:id=>assets.delete(id),
+ why:e=>({quota_or_state:"Photo storage is full. Delete some old photos first.",rate_limited:"That's a lot of photos at once. Wait a minute and try again.",upstream_auth:"Reopen the tracker, then try the photo again.",too_large:"That photo is too big."}[e&&e.code]||"The photo couldn't be saved just now. Try again.")};
+window.Native={photo,isNative:false,platform:"web",get canRemind(){return!!mcp},load,save:s=>save(s),onRemote:cb=>{remoteCb=cb},
  notifPerm:async()=>!!mcp,setNotifs,haptic(){},on(ev,fn){if(ev==="resume")resumeFns.push(fn)},exitApp(){},hideSplash(){},
  keepBeforeRestore:async s=>{try{localStorage.setItem(LS+"-pre",JSON.stringify(s))}catch(e){}},readBeforeRestore:async()=>{try{return JSON.parse(localStorage.getItem(LS+"-pre")||"null")}catch(e){return null}},
  shareBackup:async(name,text)=>{const my=M();if(!mcp){my.note("Open the tracker from claude.ai to save files to Google Drive.");return false}

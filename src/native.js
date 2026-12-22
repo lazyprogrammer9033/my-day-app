@@ -117,4 +117,26 @@ const on = (ev, fn) => { if (isNative) App.addListener(ev, fn); };
 const exitApp = () => { if (isNative) App.minimizeApp ? App.minimizeApp().catch(() => App.exitApp()) : App.exitApp(); };
 const hideSplash = () => { if (isNative) SplashScreen.hide().catch(() => {}); };
 
-window.Native = { isNative, platform, load, save, keepBeforeRestore, readBeforeRestore, shareBackup, notifPerm, setNotifs, haptic, on, exitApp, hideSplash };
+// Photos in notes: one JPEG per id in the app's own folder. Notes keep only the id.
+let photoBase = '';
+const photoPath = id => 'photos/' + id + '.jpg';
+if (isNative) (async () => {
+  try { await Filesystem.mkdir({ path: 'photos', directory: Directory.Data, recursive: true }); } catch (e) { /* already there */ }
+  try {
+    photoBase = Capacitor.convertFileSrc((await Filesystem.getUri({ path: 'photos', directory: Directory.Data })).uri).replace(/\/$/, '');
+    if (window.MyDay) window.MyDay.softRender();
+  } catch (e) { console.error('photos unavailable', e); }
+})();
+const photo = {
+  get ok() { return !!photoBase; },
+  src: id => photoBase + '/' + id + '.jpg',
+  async add(blob) {
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+    const id = crypto.randomUUID();
+    await Filesystem.writeFile({ path: photoPath(id), data, directory: Directory.Data, recursive: true });
+    return id;
+  },
+  del: id => Filesystem.deleteFile({ path: photoPath(id), directory: Directory.Data }),
+};
+
+window.Native = { photo, isNative, platform, load, save, keepBeforeRestore, readBeforeRestore, shareBackup, notifPerm, setNotifs, haptic, on, exitApp, hideSplash };
