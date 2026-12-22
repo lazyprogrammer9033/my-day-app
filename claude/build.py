@@ -1,5 +1,5 @@
 # Builds the single-file Claude artifact from the app's www/ code: python3 claude/build.py
-import re,pathlib
+import re,pathlib,base64
 R=pathlib.Path(__file__).resolve().parent.parent
 html=(R/'www/index.html').read_text();css=(R/'www/styles.css').read_text();app=(R/'www/app.js').read_text();ext=(R/'claude/ext.js').read_text();art=(R/'www/art.js').read_text();planner=(R/'www/planner.js').read_text()
 css=re.sub(r'@font-face\{[^}]*\}\n?','',css)
@@ -19,5 +19,6 @@ html=re.sub(r'<link rel="stylesheet" href="styles.css" id="css">\n<script>.*?</s
 html=html.replace('<title>My Day</title>','<title>My Day Tracker</title>')
 html=html.replace('<button class="mbtn" data-a="menu"','<span class="sdot busy" id="sync" role="status" title="Loading…" aria-label="Loading…"></span><button class="mbtn" data-a="menu"',1)
 html=html.replace('<script src="native.js"></script>\n<script src="art.js"></script>\n<script src="planner.js"></script>\n<script src="app.js"></script>',''.join('<script>\n'+x+'\n</script>\n' for x in (ext,art,planner,app)))
-assert '<script src=' not in html and 'href="styles.css' not in html
+html=html.replace('"icon.svg"','"data:image/svg+xml;base64,'+base64.b64encode((R/'www/icon.svg').read_bytes()).decode()+'"')
+assert 'icon.svg' not in html and '<script src=' not in html and 'href="styles.css' not in html
 (R/'claude/index.html').write_text(html);print(len(html))

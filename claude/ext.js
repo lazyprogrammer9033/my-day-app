@@ -144,4 +144,9 @@ window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,s
   const csv=name.endsWith(".csv");try{await mcp.callTool("Google Drive","create_file",{title:csv?name.replace(/\.csv$/,""):name,parentId:DRIVE_DIR,textContent:text,contentMimeType:csv?"text/csv":"application/json",disableConversionToGoogleType:!csv});
   if(csv){my.note("Saved to Google Drive as a Google Sheet in your My Day Tracker backups folder.");return false}return true}catch(e){my.note("Couldn't save to Google Drive just now. Try again.");return false}}};
 setInterval(dot,2000);
+/* The icon of the installed laptop app: the same picture as the store app, with rounded corners. */
+(async()=>{try{const d=await window.claude?.use?.("desktop");if(!d?.app?.dock)return;
+ const i=new Image();i.src=document.querySelector(".brand img").src;await i.decode();
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.beginPath();x.roundRect(12,12,232,232,52);x.clip();x.drawImage(i,12,12,232,232);
+ await d.app.dock.setIcon(c.toDataURL("image/png"))}catch(e){console.warn("App icon not set",e)}})();
 })();
