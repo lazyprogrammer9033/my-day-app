@@ -3,9 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4eee8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14111b">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eceefb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f2a">
 <title>My Day</title>
+<link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css" id="css">
 <script>
 /* Older iPhones (before iOS 17.5) don't know CSS light-dark(). Rewrite it into plain variables there. */
@@ -13,16 +14,20 @@ if(!(window.CSS&&CSS.supports("color","light-dark(#000,#fff)"))){fetch("styles.c
  while(i<t.length){const j=t.indexOf("light-dark(",i);if(j<0){o+=t.slice(i);break}o+=t.slice(i,j);let k=j+11,dep=1,cut=-1;
   for(;k<t.length&&dep;k++){const c=t[k];if(c==="(")dep++;else if(c===")")dep--;else if(c===","&&dep===1&&cut<0)cut=k}
   const a=t.slice(j+11,cut).trim(),b=t.slice(cut+1,k-1).trim(),v="--ld"+n++;L+=v+":"+a+";";Dk+=v+":"+b+";";o+="var("+v+")";i=k}
- const s=document.createElement("style");s.textContent=o+":root{"+L+"}@media(prefers-color-scheme:dark){:root{"+Dk+"}}";document.head.appendChild(s);document.getElementById("css").disabled=true}).catch(()=>{})}
+ const s=document.createElement("style");s.textContent=o+":root{"+L+"}@media(prefers-color-scheme:dark){:root{"+Dk+"}}:root[data-theme=light]{"+L+"}:root[data-theme=dark]{"+Dk+"}";document.head.appendChild(s);document.getElementById("css").disabled=true}).catch(()=>{})}
 </script>
 </head><body>
-<header class="top"><div class="brand">My Day</div><nav class="tabs" id="tabs"></nav><button class="mbtn" data-a="menu" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
-<section class="hero" id="hero"></section>
-<main id="main"><p class="empty">Loading…</p></main>
+<header class="top"><div class="brand"><img src="icon.svg" alt="" width="30" height="30">My Day</div><nav class="tabs" id="tabs" aria-label="Sections"></nav><div class="tools"><button class="mbtn plusb" data-a="plus" aria-label="Add something" title="Add"><svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="mbtn" data-a="search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.500"/></svg></button><button class="mbtn" data-a="dark" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor"/></svg></button><button class="mbtn" data-a="menu" aria-label="Open menu" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div></header>
+<div class="wrap"><section class="hero" id="hero"></section>
+<main id="main"><p class="empty">Loading…</p></main></div>
+<nav class="bot" id="bot" aria-label="Main sections"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="drw" hidden><div class="scrim" data-a="menu"></div><aside class="panel" role="dialog" aria-label="Menu"><div class="ph"><b>Menu</b><button class="mx" data-a="menu" aria-label="Close menu">×</button></div><div id="drwIn"></div></aside></div>
 <div id="focus" hidden role="dialog" aria-label="Focus timer"></div>
 <div id="ovl"></div>
 <input type="file" id="restoreF" hidden>
 <script src="native.js"></script>
+<script src="art.js"></script>
+<script src="planner.js"></script>
 <script src="app.js"></script>
 </body></html>

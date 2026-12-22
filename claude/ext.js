@@ -62,7 +62,7 @@ function calData(k,ev){if(ev.type==="data"){const pl=ev.result.payload||{};calEv
 async function calAsk(){const k=M().sel;try{const r=await mcp.callTool("Google Calendar","list_events",{startTime:k+"T00:00:00",endTime:addD(k,1)+"T00:00:00",orderBy:"startTime",pageSize:50});calData(k,{type:"data",result:r})}catch(e){calData(k,{type:"error",error:e})}}
 const isMine=e=>String(e.description||"").includes(RTAG)||/^\s*done\s*:/i.test(e.summary||"");
 /* "Done: Meditate" in Google Calendar ticks that habit (for example from an iPhone Shortcut after a Muse session) */
-function autoTick(k){const my=M();if(!my||!my.ready||!calEv[k])return;const d=my.day(k);let ch=false;d.calDone=d.calDone||[];
+function autoTick(k){const my=M();if(!my||!my.ready||!calEv[k])return;if(!calEv[k].some(e=>/^\s*done\s*:/i.test(e.summary||"")))return;const d=my.day(k);let ch=false;d.calDone=d.calDone||[];
  for(const e of calEv[k]){const m=String(e.summary||"").match(/^\s*done\s*:\s*(.+)$/i);if(!m||!e.id||d.calDone.includes(e.id))continue;const n=m[1].trim().toLowerCase(),hs=my.cfg().habits;
   const h=hs.find(x=>x.name.toLowerCase()===n)||hs.find(x=>x.name.toLowerCase().startsWith(n)||n.startsWith(x.name.toLowerCase()));if(!h)continue;
   const need=my.hNeed(h),v=my.hVal(h,d);if(v<need)d.hab[h.id]=need===1?1:v+1;d.calDone.push(e.id);ch=true}
@@ -81,6 +81,10 @@ function schedExtra(items,sel){const my=M(),esc=my.esc,fmtT=my.fmtT;setTimeout(c
  return`<div class="lbl">From Google Calendar</div>`+list.map(e=>{const t=e.start&&e.start.dateTime?e.start.dateTime.slice(11,16):"",en=e.end&&e.end.dateTime?e.end.dateTime.slice(11,16):"";
   return`<div class="row"><i class="gdot"></i><span class="tm">${t?esc(fmtT(t)):"All day"}</span><span class="tx">${esc(e.summary||"(no title)")}${en?`<small>until ${esc(fmtT(en))}${e.location?" · "+esc(e.location):""}</small>`:""}</span></div>`}).join("")+sy}
 
+/* calendar events as blocks for the timeline and the dial; all-day events have st null */
+const minOf=(s,k)=>{const t=String(s||"");return t.slice(0,10)<k?0:t.slice(0,10)>k?1440:+t.slice(11,13)*60+ +t.slice(14,16)};
+function events(k){return M().cfg().gcal===false?[]:(calEv[k]||[]).filter(e=>!isMine(e)).map(e=>({id:"g-"+(e.id||e.summary),text:e.summary||"(no title)",loc:e.location||"",st:e.start&&e.start.dateTime?minOf(e.start.dateTime,k):null,en:e.end&&e.end.dateTime?minOf(e.end.dateTime,k):1440}))}
+
 /* reminders become Google Calendar events so the phone notifies.
    docs.calmap remembers which event belongs to which reminder, so both devices share it. */
 let syncing=false,syncAgain=false,syncT=0;
@@ -88,7 +92,7 @@ const syncLater=()=>{clearTimeout(syncT);syncT=setTimeout(()=>M().save("config",
 const evId=r=>{const p=(r&&r.payload)||{};return p.id||(p.event&&p.event.id)||p.eventId||(JSON.stringify(p).match(/"id"\s*:\s*"([^"]+)"/)||[])[1]||""};
 function seedMap(my){const D=my.docs;if(D.calmap)return D.calmap;const map={};const c=my.cfg();
  for(const h of c.habits||[]){if(!h.ev||!h.rem)continue;const times=[h.rem];if(h.every)for(let i=1;i<(h.count||1);i++){const m=my.tMin(h.rem)+i*h.every*60;if(m<1440)times.push(pad(m/60|0)+":"+pad(m%60))}times.forEach((t,i)=>{if(h.ev[i]&&h.ev[i]!=="?")map["h:"+h.id+":"+t]=h.ev[i]})}
- for(const k of Object.keys(D))if(/^d-\d{4}-\d\d-\d\d$/.test(k))for(const t of D[k].tasks||[])if(t.ev&&t.ev!=="?")map["t:"+k.slice(2)+":"+t.id]=t.ev;
+ for(const k of Object.keys(D))if(/^d-\d{4}-\d\d-\d\d$/.test(k))for(const t of D[k].tasks||[])if(t.ev&&t.ev!=="?"&&t.time)map["t:"+k.slice(2)+":"+t.id+":"+t.time.replace(":","")]=t.ev;
  D.calmap=map;return map}
 async function setNotifs(list){if(!mcp||mode!=="db"||!ready)return;if(syncing){syncAgain=true;return}syncing=true;const my=M();
  try{const map=seedMap(my),want={},today=my.today,far=addD(today,13);let changed=false;
@@ -132,7 +136,7 @@ let lastFocus=0;const refresh=()=>{if(!mcp||document.hidden||Date.now()-lastFocu
 const resumeFns=[];document.addEventListener("visibilitychange",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);
 setInterval(()=>{const my=M();if(my&&my.sel!==calKey)calWatch()},1500);
 
-window.MyDayExt={schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
+window.MyDayExt={events,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
 window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,save:s=>save(s),onRemote:cb=>{remoteCb=cb},
  notifPerm:async()=>!!mcp,setNotifs,haptic(){},on(ev,fn){if(ev==="resume")resumeFns.push(fn)},exitApp(){},hideSplash(){},
  keepBeforeRestore:async s=>{try{localStorage.setItem(LS+"-pre",JSON.stringify(s))}catch(e){}},readBeforeRestore:async()=>{try{return JSON.parse(localStorage.getItem(LS+"-pre")||"null")}catch(e){return null}},
@@ -140,4 +144,9 @@ window.Native={isNative:false,platform:"web",get canRemind(){return!!mcp},load,s
   const csv=name.endsWith(".csv");try{await mcp.callTool("Google Drive","create_file",{title:csv?name.replace(/\.csv$/,""):name,parentId:DRIVE_DIR,textContent:text,contentMimeType:csv?"text/csv":"application/json",disableConversionToGoogleType:!csv});
   if(csv){my.note("Saved to Google Drive as a Google Sheet in your My Day Tracker backups folder.");return false}return true}catch(e){my.note("Couldn't save to Google Drive just now. Try again.");return false}}};
 setInterval(dot,2000);
+/* The icon of the installed laptop app: the same picture as the store app, with rounded corners. */
+(async()=>{try{const d=await window.claude?.use?.("desktop");if(!d?.app?.dock)return;
+ const i=new Image();i.src=document.querySelector(".brand img").src;await i.decode();
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.beginPath();x.roundRect(12,12,232,232,52);x.clip();x.drawImage(i,12,12,232,232);
+ await d.app.dock.setIcon(c.toDataURL("image/png"))}catch(e){console.warn("App icon not set",e)}})();
 })();
