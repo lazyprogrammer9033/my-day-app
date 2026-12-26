@@ -152,7 +152,11 @@ let lastFocus=0;const refresh=()=>{if(!mcp||document.hidden||Date.now()-lastFocu
 const resumeFns=[];document.addEventListener("visibilitychange",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",refresh);
 setInterval(()=>{const my=M();if(my&&my.sel!==calKey)calWatch()},1500);
 
-window.MyDayExt={events,moveEvent,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
+/* Claude's voice and Claude's answers, for the English section */
+let voice=null,claudeAsk=null;
+(async()=>{for(let n=0;n<30&&!(window.claude&&window.claude.use);n++)await new Promise(r=>setTimeout(r,100));if(!window.claude||!window.claude.use)return;
+ window.claude.use("tts").then(v=>{voice=v}).catch(()=>{});window.claude.use("sample").then(v=>{claudeAsk=v}).catch(()=>{})})();
+window.MyDayExt={say:()=>voice,ask:()=>claudeAsk,events,moveEvent,schedExtra,drawerBackup,drawerExtra,remindText:"Tasks with a time and habits with a reminder go to your Google Calendar, so your phone notifies you."};
 /* photos in notes are stored with this artifact; notes keep the id */
 let assets=null;
 const photo={get ok(){return!!assets&&mode==="db"},src:id=>"/_blob/"+id,
